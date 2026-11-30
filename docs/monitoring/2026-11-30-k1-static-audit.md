@@ -271,3 +271,33 @@ The Run136 audit did not re-read repository branch protection; the last known Ma
 K1 contains no `NEXORA`/ `nexora` references in its HTML/JavaScript. In the exact QULUP development project, the generic game schema exists, but `qulup_games` contains only one active entry: `qulup-level`. Aggregate game-table counts are 61 sessions, 49 results, 1 progress row, 0 reward rules and 0 reward grants. The public schema has generic quiz/achievement RPCs, but no NEXORA-named tables/functions; there are 0 deployed Edge Functions.
 
 **P2 integration-evidence gap:** this does not prove that no external NEXORA service exists, but the current K1 frontend and CoolANProject registry do not demonstrate a NEXORA game registration, reward-rule mapping or end-to-end QULUP points/progress flow. Do not create a game row, reward rule or ledger entry without the authoritative NEXORA game identifier, signed event contract, idempotency key semantics and approved points mapping. Next acceptance test: NEXORA session → signed/validated QULUP event → exactly-once progress/reward grant → points ledger → player-visible balance/history, with replay and duplicate-event tests.
+
+
+## 10. Task/challenge parity deep static audit — Run137
+
+The latest owner-designated K1 file was inspected for the public task/challenge render paths. This is a static source audit; authenticated browser acceptance remains blocked by the Supabase CDN resolution issue.
+
+### Tasks — confirmed functional mismatch
+
+- Standard administrator tasks are loaded into the shared task feed and rendered by `taskCard()`; the card uses the standard task detail/submission path (`openTask()` / `submitTask()`).
+- Partner tasks are loaded separately from `qulup_business_campaigns` by `qLoadBusinessCampaigns()` and rendered in a separate `qBusinessCampaignSection` by `renderBusinessTaskCard()`.
+- The partner task card uses the same broad `task-card` CSS family, but its CTA only opens `target_url` (or is disabled when no URL exists). It does not expose the business-campaign proof-submission flow.
+- The same K1 file contains `qOpenBusinessSubmission()` and `qSubmitBusinessCampaign()`, which can submit a campaign proof and preserve admin approval before reward. These functions are wired to partner challenge cards, not partner task cards.
+
+**P1 functional gap:** a partner task can be visible but K1 provides no in-app completion/proof submission action. The campaign submission backend exists, but the task card does not expose it. The task is also in a separate section rather than the same normalized shared-task feed. No points, approval or RLS logic was changed.
+
+### Challenges — separate source models and render paths
+
+- Administrator-created challenges are managed from `qulup_challenges` through admin-only K1 functions (`qLoadAdminChallenges()`, `qSaveAdminChallenge()` and related controls).
+- The exact CoolANProject has 11 active rows in `qulup_challenges`; the table has active, target and reward fields. Read-only inspection found two SELECT/ALL policy entries; no row content or creator PII was read.
+- Partner challenges are loaded from `qulup_business_campaigns` and rendered by `renderChallengeCard()` inside the separate `qBusinessChallengeSection`.
+- K1 contains no public loader for `qulup_challenges`; the occurrences are confined to admin-management code. The public challenge area also contains a top-performances list, which is not a renderer for those 11 admin challenge rows.
+- The project currently has one active partner challenge campaign; the admin challenge table has 11 active rows.
+
+**P1 visibility/integration gap:** K1 does not demonstrate that administrator-created `qulup_challenges` are published to the same public challenge surface as partner campaign challenges. Partner and admin challenges have different source models and renderers. This is a source-level finding; live user-visible absence still needs authenticated browser confirmation.
+
+### Safe next implementation boundary
+
+Before changing code, preserve distinct challenge semantics and reward rules. A safe candidate should introduce a shared presentation adapter only after defining explicit mappings for title, description, cover image, period, reward units and CTA. Admin challenge participation and partner proof submission must remain separate actions. For partner tasks, expose the existing campaign submission flow only if campaign-type policy confirms that task campaigns accept proof submissions; preserve pending/approved duplicate checks and admin approval. Add regression cases for admin task, partner task, admin challenge and partner challenge across user/admin/partner roles and desktop/mobile.
+
+No production data, points logic, permissions or schema were changed.
