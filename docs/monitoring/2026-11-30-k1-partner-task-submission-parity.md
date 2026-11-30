@@ -6,7 +6,7 @@
 **Baseline size:** 8,487,111 bytes  
 **Repository Main at audit:** `25475b4df9bdaee300b67bd8887d24fab46b4eab`
 
-The K1 HTML itself is not copied into this public repository. The patcher is pinned to the supplied file hash and writes a separate candidate; it refuses a changed baseline, ambiguous anchors, repeat application, or an existing output path.
+The K1 HTML itself is not copied into this public repository. The patcher is pinned to the supplied file hash and writes a separate candidate; it refuses a changed baseline, ambiguous anchors, repeat application, missing reviewed anchors, or an existing output path.
 
 ## Confirmed frontend gap
 
@@ -17,11 +17,11 @@ K1's `qLoadBusinessCampaigns` reads active rows from `qulup_business_campaigns` 
 - Partner challenge cards already expose `qOpenBusinessSubmission(campaignId)`.
 - The shared submission function accepts a campaign ID without restricting the campaign type. It blocks a second pending/approved submission, accepts a JPEG/PNG/WEBP proof image up to 10 MB or a text description, and inserts a pending row into `qulup_business_campaign_submissions`.
 
-This is a real functional asymmetry: the partner task is discoverable, but its card does not expose the existing in-app evidence-submission path.
+This is a real functional asymmetry: the partner task is discoverable, but its card does not expose the existing in-app evidence-submission path. The same K1 document also contained one visible literal `\\n` text node between two style blocks, which rendered at the bottom of the public shell.
 
 ## Targeted candidate change
 
-The K1-only patcher adds a **“შესრულების გაგზავნა”** button to the partner-task card and routes it through the existing `qOpenBusinessSubmission` flow. It preserves the existing external details link and tracking, card structure, challenge flow, campaign schema, review RPC, points ledger, roles and business rules.
+The K1-only patcher adds a **“შესრულების გაგზავნა”** button to the partner-task card and routes it through the existing `qOpenBusinessSubmission` flow. It preserves the existing external details link and tracking, card structure, challenge flow, campaign schema, review RPC, points ledger, roles and business rules. It also removes the single visible literal `\\n` text node without changing adjacent style rules.
 
 The existing database contract was checked read-only:
 
@@ -36,7 +36,7 @@ This improves the user-facing completion path while retaining the existing B2B c
 
 | Check | Result |
 |---|---:|
-| Fail-closed patcher unit tests | 7/7 passed |
+| Fail-closed patcher unit tests | 8/8 passed |
 | Inline JavaScript syntax checks (Node) | 12/12 passed |
 | HTML IDs | 416, all unique |
 | Forms | 11 |
@@ -45,11 +45,11 @@ This improves the user-facing completion path while retaining the existing B2B c
 | Explicit label targets resolving to IDs | 72/72 |
 | `target="_blank"` links missing `noopener` | 0 |
 | Raw CSS media-query occurrences | 170 |
-| Candidate size delta | +603 bytes |
+| Candidate size delta | +601 bytes |
 
-**Candidate SHA-256:** `940480e0561800ac639c19ffe2f477794e2c94ce400a445da8140aae9fc9b31f`
+**Candidate SHA-256:** `1f713cf032cefb5269455efa0d9f417231222322e89301a71b8e5cca16f95acd`
 
-The patched HTML was generated locally from the exact K1 file. It is a review candidate, not a deployed or browser-accepted build. No screenshot comparison, authenticated browser E2E, mobile device test or production smoke test was available in this run.
+The patched HTML was generated locally from the exact K1 file. It is a review candidate, not a deployed or authenticated-user-accepted build. A network-isolated headless Chromium smoke load at 1440×1000 and 390×844 showed no horizontal overflow and no remaining literal `\\n` text node. The Supabase CDN could not resolve in this sandbox; the shell displayed its library-unavailable toast and emitted `qUser is not defined`. All external requests were blocked except the CDN attempt, so no Supabase read/write, authenticated flow, campaign card rendering, production uptime or production smoke test was performed.
 
 ## Read-only CoolANProject snapshot
 
