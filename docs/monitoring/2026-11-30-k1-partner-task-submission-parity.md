@@ -23,6 +23,8 @@ This is a real functional asymmetry: the partner task is discoverable, but its c
 
 The K1-only patcher adds a **“შესრულების გაგზავნა”** button to the partner-task card and routes it through the existing `qOpenBusinessSubmission` flow. It preserves the existing external details link and tracking, card structure, challenge flow, campaign schema, review RPC, points ledger, roles and business rules. It also removes the single visible literal `\\n` text node without changing adjacent style rules.
 
+A second-stage candidate v4b adds a loading barrier inside `qLoadBusinessCampaigns()`: it awaits `qLoadMyBusinessSubmissions()` before the campaign query and card rendering. This reduces the page-load race in which the task CTA could appear before the existing pending/approved duplicate check had loaded. The submission-history function catches fetch errors rather than returning a success flag, and the database has no unique `(user_id, campaign_id)` or partial pending/approved constraint. Therefore this is a client-side race mitigation, not a server-side exactly-once guarantee. A non-destructive partial unique index is a separate migration proposal; it was not applied.
+
 The existing database contract was checked read-only:
 
 - The insert RLS policy requires the authenticated user to submit only for themselves, with `pending` status, no review/award fields set, and an active non-expired campaign.
@@ -36,8 +38,9 @@ This improves the user-facing completion path while retaining the existing B2B c
 
 | Check | Result |
 |---|---:|
-| Fail-closed patcher unit tests | 8/8 passed |
-| Inline JavaScript syntax checks (Node) | 12/12 passed |
+| Fail-closed K1-to-v3 patcher tests | 8/8 passed |
+| Candidate-v3-to-v4b race-guard patcher tests | 5/5 passed |
+| Inline JavaScript syntax checks (Node) | 13/13 passed |
 | HTML IDs | 416, all unique |
 | Forms | 11 |
 | Inputs / textareas / selects | 59 / 7 / 10 |
@@ -47,9 +50,11 @@ This improves the user-facing completion path while retaining the existing B2B c
 | Raw CSS media-query occurrences | 170 |
 | Candidate size delta | +601 bytes |
 
-**Candidate SHA-256:** `1f713cf032cefb5269455efa0d9f417231222322e89301a71b8e5cca16f95acd`
+**Candidate v3 SHA-256:** `1f713cf032cefb5269455efa0d9f417231222322e89301a71b8e5cca16f95acd`  
+**Candidate v4b SHA-256:** `9bc322e9380197d35773b3a36927d8a8a1d207248f6583586daa4d09742be27e`  
+**Candidate v4b size:** 8,487,916 bytes (+805 bytes vs K1).
 
-The patched HTML was generated locally from the exact K1 file. It is a review candidate, not a deployed or authenticated-user-accepted build. A network-isolated headless Chromium smoke load at 1440×1000 and 390×844 showed no horizontal overflow and no remaining literal `\\n` text node. The Supabase CDN could not resolve in this sandbox; the shell displayed its library-unavailable toast and emitted `qUser is not defined`. All external requests were blocked except the CDN attempt, so no Supabase read/write, authenticated flow, campaign card rendering, production uptime or production smoke test was performed.
+The v3 candidate was generated locally from the exact K1 file. The v4b candidate was generated from the hash-pinned v3 candidate by the second-stage patcher. It is a review candidate, not a deployed or authenticated-user-accepted build. Candidate v4b passed 13/13 inline JavaScript syntax checks and the five new race-guard patcher tests. A new Chromium screenshot smoke attempt for v4b timed out in this sandbox; therefore v4b desktop/mobile visual acceptance is not claimed. The earlier v3 network-isolated smoke showed no horizontal overflow at 1440×1000 and 390×844, but that result does not automatically transfer to v4b. Supabase CDN resolution remains unavailable in this sandbox; no authenticated flow, campaign-card rendering, production uptime or production smoke test was performed.
 
 ## Read-only CoolANProject snapshot
 
@@ -68,7 +73,8 @@ The snapshot contains aggregate counts only; no user IDs, proof paths, campaign 
 
 ## Open findings and limits
 
-- **P1 — partner-task completion affordance:** confirmed missing on K1 Main. The candidate adds it, but it remains unmerged and undeployed pending browser acceptance.
+- **P1 — partner-task completion affordance:** confirmed missing on K1 Main. Candidate v3/v4b adds the existing campaign submission CTA; PR remains Draft and undeployed pending authenticated browser acceptance.
+- **P2 — submission duplicate integrity:** the submissions table has no unique constraint on `(user_id, campaign_id)`; current pending/approved duplicate protection is client-side. Candidate v4b awaits the current user's submission list before rendering, but fetch failure and concurrent submissions remain residual risks. A server-side partial unique index should be proposed only after duplicate audit and migration review.
 - **P2 — moderator review mismatch:** the K1 review handler permits `admin` or `moderator`, but the submissions loader is admin-only and the database review RPC requires superadmin. No moderator membership row existed in the read-only snapshot. Do not change the role contract without an explicit product decision.
 - **P2 — event conflicts:** three 409 event inserts in the sampled 24-hour log window remain unexplained; do not assume they are harmless duplicates without SQLSTATE/request-level evidence.
 - **P2 — expiry visibility:** the frontend loads active campaigns without a client-side `ends_at` filter. The current snapshot had zero active expired campaigns, and RLS blocks expired submissions, but a stale active row could still be displayed.
