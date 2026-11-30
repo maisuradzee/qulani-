@@ -301,3 +301,14 @@ The latest owner-designated K1 file was inspected for the public task/challenge 
 Before changing code, preserve distinct challenge semantics and reward rules. A safe candidate should introduce a shared presentation adapter only after defining explicit mappings for title, description, cover image, period, reward units and CTA. Admin challenge participation and partner proof submission must remain separate actions. For partner tasks, expose the existing campaign submission flow only if campaign-type policy confirms that task campaigns accept proof submissions; preserve pending/approved duplicate checks and admin approval. Add regression cases for admin task, partner task, admin challenge and partner challenge across user/admin/partner roles and desktop/mobile.
 
 No production data, points logic, permissions or schema were changed.
+
+## 11. Candidate v4b and submission-state race mitigation — Run137
+
+The Draft [PR #8](https://github.com/maisuradzee/qulani-/pull/8) now includes a second-stage, hash-pinned patcher from reviewed candidate v3 to candidate v4b. It awaits the current user's business-campaign submission list before the campaign query and card rendering, so pending/approved submissions are available before the partner-task submit CTA appears.
+
+- Candidate v4b SHA-256: 9bc322e9380197d35773b3a36927d8a8a1d207248f6583586daa4d09742be27e
+- K1-to-v3 patcher tests: 8/8; v3-to-v4b race-guard tests: 5/5; inline JavaScript syntax: 13/13
+- The current PR #8 head is 58a494dd37318f417975a724bb05f4490bd070b2; its QULUP K1 patcher CI run is in progress.
+- The candidate v4b Chromium screenshot smoke timed out; no v4b desktop/mobile visual acceptance is claimed. Earlier v3 smoke results do not transfer automatically.
+- The submissions table has no unique (user_id, campaign_id) or partial pending/approved index. The new await is client-side race mitigation only; it does not guarantee exactly-once behavior under fetch failure or concurrent requests. No database migration was applied.
+- No authenticated browser flow, production deployment or live smoke test was performed.
