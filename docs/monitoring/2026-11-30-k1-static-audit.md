@@ -147,3 +147,71 @@ The last-known Workers.dev URL `qulani.l-maisuradze385.workers.dev` did not reso
 - **P1:** K1 remains outside Main and production deployment is unverified; no current Worker uptime or production smoke-test.
 - **P2:** moderator UI/RPC/storage mismatch; overlapping `tasks` RLS policies; campaign expiry is filtered by RLS but not by the K1 loader (0 currently expired active rows); event telemetry could not be re-read; external Supabase JS CDN remains unpinned.
 - Next: keep PR #8 Draft until authenticated admin/partner/user acceptance and challenge/task visual/function parity are verified; obtain a supported log query or dashboard export; decide moderator review semantics before any role-related patch; test expiry states and idempotent campaign events; do not deploy K1 until source/deployment identity is confirmed.
+
+
+## 7. Run136 — K1 regression and live read-only recheck
+
+**Snapshot:** 2026-11-30 23:44 Asia/Tbilisi  
+**Current Main:** `a0e41869107896b4c5fef05a1259475c02e7bd58`  
+**K1 artifact:** 8,487,111 bytes; 8,138 lines; SHA-256 `6a32833892c25cc785e8d290dda751903b451a68cb80da3444beeebeb1d9d419`. This exact hash matches the fail-closed input gate in PR #8. The owner-supplied HTML remains outside the public repository.
+
+### K1 static regression
+
+The exact K1 file was re-read in this run:
+
+- 416 unique IDs; 0 duplicates.
+- 13 script tags; 12 non-empty inline scripts; Node v22.16.0 `node --check`: 12/12 pass.
+- 169 CSS media-query occurrences.
+- 11 forms; 59 inputs; 7 textareas; 10 selects.
+- 72 explicit label targets; 72/72 resolve to an ID.
+- 8 images; 8/8 have an `alt` attribute.
+- No button without an explicit type was found inside a form.
+- Supabase JS is loaded from the floating jsDelivr major URL `@supabase/supabase-js@2`; pinning an exact tested version remains a release-hardening task.
+
+The partner-task renderer still uses the shared `.task-card` anatomy and retains its external target link plus start-event tracking, but the unpatched K1 task card has no in-app submission action. The partner-challenge card already exposes `qOpenBusinessSubmission(campaignId)`. PR #8 adds a partner-task CTA through that existing submission flow while preserving the external link/tracking and challenge flow; it does not merge the separate `tasks/submissions` data model into business campaigns.
+
+PR #8 exact head `6c5dc4fb57f448304a581da937a9a3cbea4d1b56` has one successful `QULUP K1 patcher tests` workflow (run 46496468702). Its 8 fail-closed unit tests passed. This is patcher/unit evidence only: the candidate is not deployed, and no authenticated browser acceptance was performed. The earlier network-isolated browser attempt could not resolve the Supabase CDN and raised the expected library-unavailable toast plus `qUser is not defined`; it did not verify campaign rendering or writes.
+
+### CoolANProject — read-only database snapshot
+
+The exact QULUP project was re-identified under the existing `l.maisuradze` connection: `CoolANProject`, project ref `qnqncedovahezxfnlueh`, region `eu-west-1`, PostgreSQL 17.11, status `ACTIVE_HEALTHY`. No other Supabase project was queried or modified.
+
+- 56 public tables; RLS enabled on 56/56.
+- 13 applied migrations; 0 Edge Functions.
+- Relevant rows: `tasks` 2, `submissions` 0, `qulup_challenges` 11, `challenges` 4, `qulup_challenge_submissions` 0, `qulup_business_campaigns` 2, `qulup_business_campaign_submissions` 1, `qulup_business_campaign_events` 10, `qulup_business_profiles` 2, `qulup_business_managers` 1, `moderator_users` 0.
+- The two business campaigns are one active task and one active challenge; neither is expired at the snapshot. Business profiles: one approved, one rejected. The single campaign submission is rejected; no pending/approved campaign submission is present.
+- The partial unique index `qbc_one_live_submission_per_user_campaign` enforces one pending/approved submission per user/campaign. The insert policy requires the authenticated user to submit for themselves with pending status, no review/award fields set, and an active non-expired campaign. A BEFORE INSERT guard and AFTER INSERT event trigger are present.
+- `qulup_business_review_submission` is SECURITY DEFINER with an empty search path, locks the pending row and requires `qulup_business_is_superadmin()`; that helper checks JWT admin role or `admin_users` membership and does not grant moderator membership. The K1 client review control still permits `qAdminStatus === 'moderator'`. This is a **P2 UI/server authorization mismatch**: a moderator can be shown an action the RPC rejects. `moderator_users` currently has zero rows. No permission was broadened or changed.
+
+### Exact 24-hour Edge API status sample
+
+For 2026-11-29 19:44 UTC through 2026-11-30 19:44 UTC:
+
+| HTTP status | Events |
+|---|---:|
+| 200 | 2,444 |
+| 201 | 2 |
+| 204 | 7 |
+| 304 | 42 |
+| 409 | 3 |
+| 5xx | 0 |
+
+All three 409 responses were POSTs to `/rest/v1/qulup_business_campaign_events`. Their exact SQLSTATE/event payload was not established; duplicate/idempotent analytics writes remain a hypothesis, not a confirmed failure. The log window is not an uptime measurement.
+
+### Advisor and deployment boundary
+
+- Security advisor: 3 RLS-enabled/no-policy tables (INFO), 35 authenticated-callable SECURITY DEFINER functions (WARN), and leaked-password protection disabled (WARN).
+- Performance advisor: 54 multiple-permissive-policy findings (WARN) and 58 unused-index findings (INFO).
+- The three no-policy tables are `qulup_game_questions`, `qulup_game_reward_rules` and `qulup_game_sessions`. These and the SECURITY DEFINER functions require per-object intent review; no bulk policy/function/index change is justified.
+- The current Main commit has no combined status checks reported by the connector. The previous audit's unprotected-Main finding remains the last known governance state; branch-protection/ruleset metadata was not re-read in this snapshot.
+- The `qulani.netlify.app` external probe failed DNS resolution in this runtime and the web reader could not access the URL. Production uptime, Netlify deployment SHA and production smoke-test are therefore **unknown / not verified**, not healthy by assumption.
+
+No production DB write, migration, Auth/Storage change, role, points/balance, credential or deployment change was performed.
+
+### Updated severity
+
+- **P0:** none observed in the sampled Edge API status codes; this does not prove absence of all critical faults.
+- **P1:** K1 is still not integrated/deployed from the user-designated source; production availability and deployment SHA remain unverified.
+- **P2:** moderator UI/server guard mismatch; 3 event-endpoint 409s with cause not proven; floating Supabase JS CDN version; security/performance advisor findings requiring individual review.
+
+**Next:** complete authenticated staging acceptance for PR #8 using admin, partner, moderator and ordinary-user accounts; verify partner task and challenge cards at desktop/mobile sizes; decide the intended moderator review authority before changing either UI or RPC; verify Netlify deployment and production smoke test through an authorized deployment account. Keep the K1 patch candidate separate until those gates pass.
