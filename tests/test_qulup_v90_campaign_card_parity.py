@@ -32,7 +32,7 @@ class CampaignCardParityTests(unittest.TestCase):
     def test_url_allowlist_and_existing_action_callbacks_are_preserved(self) -> None:
         patched = patch_text(self.source)
         self.assertIn("/^https?:\\/\\//i.test(c.target_url)", patched)
-        self.assertIn('target="\_blank" rel="noopener noreferrer"', patched)
+        self.assertIn('target="_blank" rel="noopener noreferrer"', patched)
         self.assertIn("qOpenBusinessSubmission('${c.id}')", patched)
 
     def test_only_renderer_region_changes(self) -> None:
