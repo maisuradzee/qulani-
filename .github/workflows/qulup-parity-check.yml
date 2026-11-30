@@ -1,0 +1,39 @@
+name: QULUP parity regression
+
+on:
+  pull_request:
+    paths:
+      - "scripts/patch_qulup_v90_campaign_card_parity.py"
+      - "tests/**"
+      - ".github/workflows/qulup-parity-check.yml"
+  push:
+    branches:
+      - main
+      - codex/qulup-campaign-card-parity-run11-2026-11-30
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: qulup-parity-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  parity:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Run parity regression tests
+        run: python -m unittest discover -s tests -p "test_qulup_v90_campaign_card_parity.py" -v
+      - name: Compile patcher
+        run: python -m py_compile scripts/patch_qulup_v90_campaign_card_parity.py
