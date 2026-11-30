@@ -5,6 +5,8 @@ on:
     paths:
       - "scripts/patch_qulup_k1_business_task_submit.py"
       - "tests/test_patch_qulup_k1_business_task_submit.py"
+      - "scripts/patch_qulup_k1_submission_state_race.py"
+      - "tests/test_patch_qulup_k1_submission_state_race.py"
       - ".github/workflows/qulup-k1-task-parity.yml"
   workflow_dispatch:
 
@@ -22,4 +24,4 @@ jobs:
         with:
           python-version: "3.12"
       - name: Run fail-closed K1 patcher tests
-        run: python -m unittest discover -s tests -p "test_patch_qulup_k1_business_task_submit.py" -v
+        run: python -m unittest discover -s tests -p "test_patch_qulup_k1_*.py" -v
