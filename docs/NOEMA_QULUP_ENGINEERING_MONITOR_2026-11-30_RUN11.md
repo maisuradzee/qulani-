@@ -114,6 +114,15 @@ The V90 source contains the following intended flow boundaries:
 
 These are static code-path observations only. They do not prove that live RLS policies enforce the same boundaries, that a business manager is restricted to exactly one assigned company, or that the production database contains the expected migrations. Those checks remain blocked by the unavailable read-only Supabase connection.
 
+Additional static evidence from the V90 flow:
+
+- Partner challenge proof submission accepts JPG/PNG/WEBP up to 10 MiB, stores the object under the authenticated user's UUID prefix, and removes the uploaded object if the submission INSERT fails.
+- Review actions are gated to `admin` / `moderator` in the client and call the server-side `qulup_business_review_submission` RPC for approval/rejection. No direct client-side write to a points-ledger or balance table was found in the campaign-review path.
+- The campaign editor saves new/edited partner campaigns as `draft`; it does not activate them or credit points.
+- The PR #1 SQL handoff describes atomic submit-event logging and duplicate-submission controls, but those database guarantees remain unverified live until the existing CoolANProject RLS/functions can be read.
+
+This is static source evidence only; the server-side RPC and Storage policies were not executed or inspected against the live project.
+
 ## Task creation and campaign workflow
 
 PR #2 adds stage-specific diagnostics for the administrator task-create flow and correctly distinguishes a successful INSERT from a later list-refresh failure. It remains a draft pending one real signed-in post-deploy attempt.
