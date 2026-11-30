@@ -1,12 +1,11 @@
 #!/usr/bin/env python3
-"""Apply the submission-state race guard to the reviewed QULUP K1 candidate v3.
+"""Apply a race guard to the reviewed QULUP K1 candidate v3.
 
-The original K1 file and candidate HTML are not stored in this repository.
 Run:
     python scripts/patch_qulup_k1_submission_state_race.py INPUT_v3.html OUTPUT_v4.html
 
-This fail-closed patcher accepts only the reviewed v3 SHA-256 and never
-overwrites the source or an existing output.
+The owner-supplied HTML is not stored in this repository. This fail-closed
+patcher accepts only the reviewed v3 SHA-256 and never overwrites either file.
 """
 from __future__ import annotations
 
@@ -14,7 +13,6 @@ import argparse
 import hashlib
 from pathlib import Path
 import sys
-
 
 EXPECTED_V3_SHA256 = "1f713cf032cefb5269455efa0d9f417231222322e89301a71b8e5cca16f95acd"
 QUERY_LINE = "   const {data,error}=await qClient.from('qulup_business_campaigns')"
@@ -43,21 +41,22 @@ def apply_patch(source: str) -> str:
         "async function qLoadBusinessCampaigns(force=false)",
         "async function qLoadMyBusinessSubmissions()",
         "function qOpenBusinessSubmission(campaignId)",
-        "class=\"blue-btn q-business-task-submit\"",
-        "qOpenBusinessSubmission('${safeId}')",
+        "q-business-task-submit",
+        "qOpenBusinessSubmission(",
     )
     missing = [token for token in required if token not in source]
     if missing:
         raise PatchError("candidate v3 contract is incomplete: " + ", ".join(missing))
     if source.count(QUERY_LINE) != 1:
         raise PatchError("expected exactly one business-campaign query anchor")
+
     patched = source.replace(QUERY_LINE, PATCH_BLOCK + QUERY_LINE, 1)
     loader = patched[patched.index("async function qLoadBusinessCampaigns(force=false)"):]
     if "await qLoadMyBusinessSubmissions()" not in loader:
         raise PatchError("campaign loader does not await submission state")
     if loader.index("await qLoadMyBusinessSubmissions()") > loader.index(QUERY_LINE):
         raise PatchError("submission state is loaded after the campaign query")
-    if "qOpenBusinessSubmission('${safeId}')" not in patched:
+    if "qOpenBusinessSubmission(" not in patched or "q-business-task-submit" not in patched:
         raise PatchError("existing partner-task submit CTA was not preserved")
     return patched
 
