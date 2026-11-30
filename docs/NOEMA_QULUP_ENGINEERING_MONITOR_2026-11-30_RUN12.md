@@ -43,7 +43,7 @@ PR #4 exact head: \`20edc8d10c2be42d8b3b66d205549f7cdea06542\`. Its QULUP parity
 - \`public.tasks\`: 1 row; its \`partner_id\` is null.
 - \`public.qulup_business_campaigns\`: 2 active rows — one \`task\` and one \`challenge\`.
 - \`public.qulup_business_campaign_submissions\`: 1 row, currently \`rejected\`.
-- \`public.qulup_business_campaign_events\`: 10 rows (8 view, 1 start, 1 submit).
+- \`public.qulup_business_campaign_events\`: 10 rows (8 view, 1 start, 1 submit).\n- public.qulup_business_profiles: 2 rows; public.qulup_business_subscriptions: 0 rows; public.qulup_business_payments: 1 row. Payment status/provider details were not read; no payment-gateway operation is verified.
 
 Partner-authored campaigns are therefore stored separately from administrator-authored rows in \`tasks\`. The V90 common Tasks/Challenges view loads both sources; visual parity must not be confused with a shared database table or a change to reward/approval rules.
 
