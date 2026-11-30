@@ -17,7 +17,7 @@ This is a source-level and repository-level audit. It is **not** a production up
 - `main` SHA: `3a2657addbd63d14f236a2c75e6f31eb18de2625`.
 - `main/index.html` blob: `ac633c2ebc578c2ec57644979327adf3c025014b`; 610,189 characters.
 - GitHub branch metadata reports `protected=false`; repository rulesets list is empty.
-- No GitHub Actions workflow runs were returned for this repository.
+- No GitHub Actions workflow runs were returned for this repository before the parity workflow was added.
 - No open GitHub Issues were returned.
 
 ### Existing pull requests
@@ -56,6 +56,15 @@ The Library V90 candidate was independently materialized and checked:
 
 These checks are static. They do not establish a successful browser session, role permissions or production deployment.
 
+### Responsive and accessibility-oriented static scan
+
+- 164 CSS media queries were found, including narrow breakpoints from 360px upward and desktop/tablet breakpoints; this proves responsive rules exist, not that every viewport renders correctly.
+- All 8 static `img` elements have an `alt` attribute.
+- All 59 static `input` elements have IDs; 72 labels have explicit `for` attributes and none points to a missing ID.
+- 34 static buttons omit an explicit `type`, but the parsed static markup places them outside forms; no implicit in-form submit was found in this scan.
+- 235 inline event-handler attributes exist. A strict Content Security Policy must account for these or they must be refactored; do not deploy a blocking `script-src` policy without testing the existing inline handlers.
+- No `eval()`, `new Function()` or `document.write()` call was found in the static source scan.
+
 ### Confirmed partner task/challenge presentation mismatch
 
 In V90, the common campaign loader reads active `qulup_business_campaigns` rows and separates `campaign_type='task'` from `campaign_type='challenge'`. Both types pass through the same `renderCard` function.
@@ -88,7 +97,8 @@ Actual V90 candidate patch test:
 - output SHA-256: `aba01b28a937d15b04697b602b26438afd57a7c8b89c4897faf3caffc174f852`;
 - exactly one renderer replaced;
 - 412 IDs remain unique;
-- all 12 non-empty inline scripts still pass `node --check`.
+- all 12 non-empty inline scripts still pass `node --check`;
+- a Node renderer smoke test passed for partner task, branded challenge, allowed HTTPS link and rejection of a `javascript:` target.
 
 The patched candidate is not deployed and is not a replacement for the current Main file. A headless Chromium load timed out in this environment, so no visual screenshot or browser E2E pass is claimed.
 
@@ -115,7 +125,7 @@ The public Worker URL supplied earlier could not be fetched from this runtime: w
 - **P1:** V90 is not synchronized to GitHub Main; the partner task/challenge card structure mismatch exists in the V90 candidate; Cloudflare preview build failure remains unexplained; signed-in role/browser acceptance and payment/hosting/Auth release blockers remain open.
 - **P2:** duplicate `taskNote` and `receiptFile` IDs remain in the older Main HTML; potential orphan upload if a task INSERT fails after successful image upload.
 - **Core flows:** static source inspection only; registration, OAuth, password recovery, admin/partner/customer task flows, challenge submissions and proof upload were not exercised against live accounts.
-- **Desktop/mobile:** CSS breakpoints are present and V90 passed static parsing; visual responsive acceptance is not complete.
+- **Desktop/mobile:** responsive CSS rules and static labels are present; visual responsive acceptance is not complete.
 - **NEXORA:** not integrated into this V90 candidate. Keep demo balances local-only; do not credit QULUP points from client-reported wins.
 
 ## Changes in this branch
@@ -123,6 +133,7 @@ The public Worker URL supplied earlier could not be fetched from this runtime: w
 - `scripts/patch_qulup_v90_campaign_card_parity.py`
 - `tests/fixtures/qulup_v90_campaign_renderer_before.html`
 - `tests/test_qulup_v90_campaign_card_parity.py`
+- `.github/workflows/qulup-parity-check.yml`
 - this monitoring report
 
 Local regression suite: 5/5 tests passed. The full candidate was patched locally and rechecked; no production or Supabase writes were performed.
