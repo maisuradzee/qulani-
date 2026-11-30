@@ -33,6 +33,7 @@ CSS_BLOCK = """#qBusinessCampaignList .q-business-task-card .q-business-task-lin
   text-align:center;
   text-decoration:none;
 }"""
+STRAY_TEXT_NODE = """</style>\n\\n\n<style id="qulup-task-submit-visible-fix">"""
 
 
 def verify_source_hash(source_bytes: bytes, expected: str = EXPECTED_K1_SHA256) -> str:
@@ -64,6 +65,8 @@ def apply_patch(source: str) -> str:
         raise PatchError("Expected exactly one partner-task card return anchor")
     if source.count(CSS_BLOCK) != 1:
         raise PatchError("Expected exactly one partner-task parity CSS anchor")
+    if source.count(STRAY_TEXT_NODE) != 1:
+        raise PatchError("Expected exactly one stray literal backslash-n text node")
 
     patched = source.replace(
         LINK_LINE,
@@ -75,6 +78,7 @@ def apply_patch(source: str) -> str:
         1,
     )
     patched = patched.replace(RETURN_LINE, RETURN_LINE.replace("${end}${link}", "${end}${actions}"), 1)
+    patched = patched.replace(STRAY_TEXT_NODE, '</style>\n\n<style id="qulup-task-submit-visible-fix">', 1)
     patched = patched.replace(
         CSS_BLOCK,
         CSS_BLOCK
@@ -103,6 +107,8 @@ def apply_patch(source: str) -> str:
         raise PatchError("Existing business campaign start tracking was not preserved")
     if "qOpenBusinessSubmission('${safeId}')" not in patched:
         raise PatchError("New task CTA does not use the existing submission flow")
+    if STRAY_TEXT_NODE in patched:
+        raise PatchError("Stray literal backslash-n text node remains")
     return patched
 
 
