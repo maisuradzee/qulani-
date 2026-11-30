@@ -312,3 +312,8 @@ The Draft [PR #8](https://github.com/maisuradzee/qulani-/pull/8) now includes a 
 - The candidate v4b Chromium screenshot smoke timed out; no v4b desktop/mobile visual acceptance is claimed. Earlier v3 smoke results do not transfer automatically.
 - The submissions table has no unique (user_id, campaign_id) or partial pending/approved index. The new await is client-side race mitigation only; it does not guarantee exactly-once behavior under fetch failure or concurrent requests. No database migration was applied.
 - No authenticated browser flow, production deployment or live smoke test was performed.
+
+
+## 12. Run137 Supabase telemetry snapshot
+
+A fresh read-only 24-hour Edge log aggregate from the exact QULUP CoolANProject returned 2,921 events: 2,862 HTTP 200, 2×201, 7×204, 47×304 and 3×409; no 5xx status was present in this sample. All three 409s were POSTs to `/rest/v1/qulup_business_campaign_events`. Their cause is still unproven; do not label them duplicate-event conflicts without request/DB evidence. The Supabase project health readback was `ACTIVE_HEALTHY`, but this is not the Workers.dev application's uptime or deployment identity. Worker uptime/deploy SHA remain unverified.
