@@ -5,6 +5,7 @@ on:
     paths:
       - "scripts/patch_qulup_v90_campaign_card_parity.py"
       - "tests/**"
+      - "docs/**"
       - ".github/workflows/qulup-parity-check.yml"
   push:
     branches:
