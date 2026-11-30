@@ -1,0 +1,16 @@
+<script>
+async function qLoadBusinessCampaigns(force=false){
+   const renderCard=c=>{
+    const image=c.image_url? `<img src="${qEscapeHtml(c.image_url)}" alt="" loading="lazy" style="width:100%;max-height:150px;object-fit:cover;border-radius:12px;margin-bottom:10px">`:'';
+    const end=c.ends_at? `<div class="muted" style="font-size:12px;margin-top:8px">დასრულება: ${qEscapeHtml(new Date(c.ends_at+'T00:00:00').toLocaleDateString('ka-GE'))}</div>`:'';
+    const reward=Number(c.reward_points)>0? `<div class="muted" style="margin-top:8px">ჯილდო: ${Number(c.reward_points)} ქულა</div>`:(c.prize_description? `<div class="muted" style="margin-top:8px">${qEscapeHtml(c.prize_description)}</div>`:'');
+    const link=c.target_url&&/^https?:\/\//i.test(c.target_url)? `<a class="btn btn-primary btn-sm" href="${qEscapeHtml(c.target_url)}" target="_blank" rel="noopener noreferrer" onclick="qTrackBusinessCampaignStart('${c.id}')">დეტალები</a>`:'';
+    const submit=c.campaign_type==='challenge'? `<button type="button" class="btn btn-outline btn-sm" onclick="qOpenBusinessSubmission('${c.id}')">შესრულების გაგზავნა</button>`:'';
+    const actions=(link||submit)? `<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">${link}${submit}</div>`:'';
+    return `<article class="task-card" data-qbusiness-campaign="${qEscapeHtml(c.id)}">${image}<div class="muted" style="font-size:12px">${c.campaign_type==='challenge'?'ბრენდირებული გამოწვევა':'პარტნიორის დავალება'}</div><h3>${qEscapeHtml(c.title)}</h3><p>${qEscapeHtml(c.description||'')}</p>${reward}${end}${actions}</article>`;
+   };
+   if(taskSection&&taskList){
+    taskList.innerHTML='';
+   }
+}
+</script>
