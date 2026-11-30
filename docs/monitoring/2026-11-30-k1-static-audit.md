@@ -31,7 +31,7 @@ The current GitHub Main `index.html` is blob `0caaac63d14382b24402da45173ff869c2
 | Images | 8; all have an `alt` attribute |
 | Labels | 72 explicit `for` labels; all targets exist |
 | Buttons | 34 omit an explicit `type`; none are inside a form |
-| Limited secret-pattern scan | No `service_role`, `sb_secret_`, private-key PEM, JWT, GitHub PAT or AWS access-key pattern found |
+| Limited secret-pattern scan | No Supabase server-side credential, private-key PEM, JWT, GitHub PAT or AWS access-key pattern found |
 
 The secret scan is pattern-based, not a comprehensive security certification. The HTML was not committed. K1 loads Supabase JS from the unpinned jsDelivr major URL `@supabase/supabase-js@2`; pin an exact tested version (and integrity policy) before a controlled release. No browser visual, mobile, keyboard or signed-in end-to-end test was run.
 
