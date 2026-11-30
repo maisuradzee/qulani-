@@ -96,3 +96,54 @@ The three no-policy tables are `qulup_game_questions`, `qulup_game_reward_rules`
 - Next: keep K1 as the canonical frontend baseline; build a browser acceptance matrix for admin, partner, moderator and user at desktop/mobile sizes; resolve whether partner tasks should retain outbound-link semantics or use the common submission/receipt flow; align moderator authorization; add an expiry state/filter; make campaign-event tracking idempotent; pin the CDN dependency; review security findings individually.
 - No production DB write, migration, Auth/Storage change, points/balance change, role change, credential change or QULUP deployment was performed.
 
+
+
+## 7. Run135 re-read — 2026-11-30 23:16 Asia/Tbilisi
+
+This section supersedes only the live-read portions of the earlier snapshot; the K1 static counts above remain the earlier measured baseline.
+
+### Supabase identity and current read-only state
+
+The project was re-matched by exact name and the existing linked account context: **CoolANProject**, the QULUP development project. No other Supabase project was queried or modified. The latest read returned `ACTIVE_HEALTHY`, region `eu-west-1`, database version `17.6`, 56 public tables with RLS enabled on 56/56, 1 view, 13 migrations and 0 deployed Edge Functions. The current advisor/issue endpoint returned zero issue objects; that is not a substitute for policy-level review.
+
+Aggregate data only (no user identifiers or submission text were read):
+
+- `tasks`: 2 rows, both published and with `partner_id IS NULL`; `submissions`: 0 rows.
+- `qulup_business_campaigns`: 1 active task campaign and 1 active challenge campaign; 0 active-but-expired rows.
+- `qulup_business_campaign_submissions`: 1 rejected submission, `awarded_points=0`, no `awarded_at`.
+- `qulup_business_campaign_events`: 10 rows (8 views, 1 task start, 1 task submit).
+- `admin_users`: 2; `moderator_users`: 0; business profiles: 2; assigned business managers: 1.
+
+### Campaign submission and points integrity
+
+The `business-proofs` Storage bucket is private, has a 10 MiB limit and permits JPEG/PNG/WebP/PDF. Owners can upload/read under their own user-id folder; cross-user proof read/delete policies are superadmin-only. K1's upload path uses the user-id folder, a generated UUID and a 10 MiB client-side limit. A database trigger records the submission event after insert.
+
+The `qulup_business_review_submission` RPC is `SECURITY DEFINER` with an empty search path and requires `qulup_business_is_superadmin()`. It locks a pending submission; approval derives the award from the campaign's configured `reward_points` and writes the points ledger in the same transaction; rejection does not award points. The current rejected row has zero awarded points. No points or balances were changed.
+
+### Confirmed P2 authorization/UI mismatch — no role change made
+
+K1's `qLoadBusinessAdminSubmissions` loads the review queue only when `qAdminStatus === 'admin'`, while `qReviewBusinessCampaign` accepts both `admin` and `moderator`. The database review RPC and cross-user proof-file access are superadmin-only. The campaign-submission SELECT policy uses the broader `qulup_business_is_admin()` helper, which includes moderator via `qulup_business_is_staff()`; the review RPC does not. Thus moderator visibility/action behavior is inconsistent across UI, row metadata and proof storage. There are currently zero moderator rows, so no active moderator impact was observed.
+
+The `tasks` table has 2 SELECT, 3 INSERT, 3 UPDATE and 4 DELETE policies. The overlapping admin policies use several helpers (`current_user_is_admin`, `is_admin`, `qulani_is_admin`, and `qulup_business_is_admin`); the first three check `admin_users`, while the latter includes moderator staff. This is a **P2 policy-maintenance/authorization ambiguity**, not a confirmed exploit. Do not consolidate or broaden/restrict policies without an explicit role decision and per-policy tests.
+
+**Decision blocker:** confirm whether moderators are intended to review business submissions. The current review RPC and proof-storage policy say superadmin only; no change was made to roles, policies or points logic. If superadmin-only is intended, align the UI review action to that existing rule. If moderator review is intended, that requires a separately reviewed server/storage authorization change, not a frontend-only bypass.
+
+### Telemetry and live application availability
+
+The Run135 log query endpoint returned `Unknown table logs`; no fresh 24-hour log counts or HTTP status distribution could be obtained. The 1,866-event Edge API sample recorded in the earlier section is a **historical Run134 sample**, not current Run135 telemetry. It must not be presented as current health.
+
+The last-known Workers.dev URL `qulani.l-maisuradze385.workers.dev` did not resolve from the current execution environment. This is not proof of a production outage; current Worker uptime, deployment SHA and production smoke-test remain **unknown / NOT VERIFIED**. The GitHub Main `index.html` remains the older 611,139-character file; the owner-designated K1 HTML is not in Main. No K1 deployment was attempted.
+
+### PR and candidate status
+
+- [PR #8 — K1 partner task submission CTA](https://github.com/maisuradzee/qulani-/pull/8) is Draft, mergeable, exact head `6c5dc4fb57f448304a581da937a9a3cbea4d1b56`. Its focused patcher CI run [46496468702](https://github.com/maisuradzee/qulani-/actions/runs/46496468702) passed **8/8** tests. It is a patcher/test candidate, not a deployed application fix.
+- The local K1 candidate v3 was static-checked and browser-smoked at 1440×1000 and 390×844 with no horizontal overflow. External Supabase CDN resolution failed in the browser environment, so authenticated card rendering and submission were not tested. The candidate was not committed or deployed.
+- PR #7 remains a Draft documentation-only audit. PRs #1, #3, #4 and #5 remain open; PR #4 is still V90-specific and was not applied to K1.
+- No production deployment, database write, migration, role change, Storage change, points/balance change or credential change was performed.
+
+### Run135 severity update
+
+- **P0:** none demonstrated; telemetry and signed-in production flows were not available.
+- **P1:** K1 remains outside Main and production deployment is unverified; no current Worker uptime or production smoke-test.
+- **P2:** moderator UI/RPC/storage mismatch; overlapping `tasks` RLS policies; campaign expiry is filtered by RLS but not by the K1 loader (0 currently expired active rows); event telemetry could not be re-read; external Supabase JS CDN remains unpinned.
+- Next: keep PR #8 Draft until authenticated admin/partner/user acceptance and challenge/task visual/function parity are verified; obtain a supported log query or dashboard export; decide moderator review semantics before any role-related patch; test expiry states and idempotent campaign events; do not deploy K1 until source/deployment identity is confirmed.
