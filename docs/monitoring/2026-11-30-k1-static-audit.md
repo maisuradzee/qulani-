@@ -15,7 +15,7 @@ Do not confuse the embedded HTML comment “QULUP V88 / V82+ desktop baseline pr
 
 ## 1. Baseline and repository drift
 
-The current GitHub Main `index.html` is blob `0caaac63d14382b24402da45173ff869c202d49d`, 611,139 characters / 2,750 lines. It does not contain the K1 V88 marker or the `qulup_business_campaigns` frontend path. The owner-supplied K1 artifact is approximately 8.38 MB / 8,138 lines and is not present in Main.
+The current GitHub Main `index.html` is blob `0caaac63d14382b24402da45173ff869c202d49d`, 611,139 characters / 2,750 lines. It does not contain the K1 V88 marker or the `qulup_business_campaigns` frontend path. The owner-supplied K1 artifact is approximately 8.49 MB / 8,138 lines and is not present in Main.
 
 **Finding — P1 release/source drift:** the latest user-designated baseline is not integrated into the current source repository. No production deployment of K1 is claimed. Do not apply the V90-only patcher in PR #4 to K1 without a fresh source-level review.
 
