@@ -1836,42 +1836,76 @@ document.getElementById('adminRewardForm')?.addEventListener('submit',async func
 function qEscapeHtml(value){return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 document.getElementById('adminTaskForm')?.addEventListener('submit',async function(e){
  e.preventDefault();
+ const msg=document.getElementById('adminTaskMessage');
+ const btn=document.getElementById('adminTaskSubmit');
  if(!qClient||!qUser){toast('ჯერ შედი ანგარიშში.');return;}
  if(qAdminStatus!=='admin'){toast('დავალების დამატება მხოლოდ დადასტურებულ ადმინისტრატორს შეუძლია.');return;}
  const title=document.getElementById('adminTaskTitle').value.trim();
  const description=document.getElementById('adminTaskDescription').value.trim();
  const points=Number(document.getElementById('adminTaskPoints').value);
  const requires_receipt=document.getElementById('adminTaskType').value==='receipt';
- const imageFile=document.getElementById('adminTaskImageFile')?.files?.[0]||null;
- if(!imageFile){msg.className='notice';msg.style.display='block';msg.textContent='❌ დავალების ფოტოს ატვირთვა სავალდებულოა. აირჩიე ფოტო და სცადე თავიდან.';document.getElementById('adminTaskImageFile')?.focus();return;}
+ const imageInput=document.getElementById('adminTaskImageFile');
+ const imageFile=imageInput?.files?.[0]||null;
  const is_published=document.getElementById('adminTaskPublished').checked;
- const msg=document.getElementById('adminTaskMessage'); const btn=document.getElementById('adminTaskSubmit');
+ if(!imageFile){
+  if(msg){msg.className='notice';msg.style.display='block';msg.textContent='❌ დავალების ფოტოს ატვირთვა სავალდებულოა. აირჩიე ფოტო და სცადე თავიდან.';}
+  imageInput?.focus();
+  return;
+ }
  if(!title||!description||!Number.isInteger(points)||points<1){toast('შეავსე სათაური, ინსტრუქცია და სწორი ქულების რაოდენობა.');return;}
  const slugBase=title.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,50);
  const slug=(slugBase||'task')+'-'+Date.now().toString(36);
- btn.disabled=true;btn.textContent='ემატება…';msg.style.display='none';
+ let stage='ფოტოს ატვირთვა';
+ let taskSaved=false;
+ if(btn){btn.disabled=true;btn.textContent='ემატება…';}
+ if(msg){msg.style.display='none';msg.textContent='';}
  try{
   const image_url=await qUploadAdminImage(imageFile,'tasks');
+  stage='დავალების მონაცემების შენახვა';
   const {data,error}=await qClient.from('tasks').insert({slug,title,description,points,image_url,is_published,is_example:false,requires_receipt}).select('id,title').single();
   if(error)throw error;
-  // Published tasks are announced by the existing database trigger.
-  msg.className='notice';msg.style.display='block';msg.textContent=is_published?'✅ დავალება დაემატა და გამოქვეყნდა.':'✅ დავალება დაემატა, მაგრამ ჯერ დამალულია.';
-  this.reset();document.getElementById('adminTaskPoints').value='50';document.getElementById('adminTaskPublished').checked=true;
-  await qRefresh();await qLoadAdminTasks();toast('დავალება წარმატებით დაემატა.');
+  taskSaved=true;
+
+  // A confirmed INSERT is final. A later refresh failure must never be reported as a failed create.
+  if(msg){msg.className='notice';msg.style.display='block';msg.textContent=is_published?'✅ დავალება დაემატა და გამოქვეყნდა.':'✅ დავალება დაემატა, მაგრამ ჯერ დამალულია.';}
+  this.reset();
+  document.getElementById('adminTaskPoints').value='50';
+  document.getElementById('adminTaskPublished').checked=true;
+  toast('დავალება წარმატებით დაემატა.');
+
+  stage='დავალებების სიის განახლება';
+  try{
+   await qRefresh();
+   await qLoadAdminTasks();
+  }catch(refreshError){
+   console.warn('[QULUP] Task was saved, but refreshing the admin view failed:',refreshError);
+   if(msg){msg.className='notice';msg.style.display='block';msg.textContent='✅ დავალება შენახულია. სიის განახლება ვერ მოხერხდა — დააჭირე „სიის განახლება“-ს.';}
+  }
  }catch(err){
   let reason=err?.message||'უცნობი შეცდომა';
   if(/failed to fetch|networkerror|load failed|fetch failed/i.test(reason)){
-   // Diagnose connectivity without retrying the write (a retry could create duplicates).
    let connectionNote='';
    try{
     const probe=await qClient.from('tasks').select('id').limit(1);
-    if(probe.error) connectionNote=' Supabase-თან შემოწმების მოთხოვნაც ვერ შესრულდა; გადაამოწმე ინტერნეტი, Supabase პროექტის API და ქსელური შეზღუდვები.';
-    else connectionNote=' Supabase-ის წაკითხვა მუშაობს, ამიტომ პრობლემა შეიძლება ჩაწერის მოთხოვნასთან, ბრაუზერის ქსელურ შეზღუდვასთან ან პროექტის კონფიგურაციასთან იყოს დაკავშირებული.';
-   }catch(_probeError){connectionNote=' Supabase-თან კავშირი ვერ მოწმდება; გადაამოწმე ინტერნეტი და პროექტის API ხელმისაწვდომობა.';}
-   reason='სერვერთან კავშირი ვერ შედგა.'+connectionNote+' მონაცემი ხელახლა ავტომატურად არ გაგზავნილა, რათა დუბლირებული დავალება არ შეიქმნას.';
-  }else if(/row-level security|permission denied|not allowed/i.test(reason))reason+=' — Supabase-ში tasks ცხრილის INSERT RLS პოლიტიკა უნდა აძლევდეს უფლებას მხოლოდ დადასტურებულ ადმინისტრატორს.';
-  msg.className='notice';msg.style.display='block';msg.textContent='❌ დავალება ვერ დაემატა: '+reason;
- }finally{btn.disabled=false;btn.textContent='დავალების დამატება';}
+    if(probe.error){
+     connectionNote=' Supabase-ის tasks ცხრილის სატესტო წაკითხვაც ვერ შესრულდა; შეამოწმე კავშირი და API ხელმისაწვდომობა.';
+    }else if(stage==='ფოტოს ატვირთვა'){
+     connectionNote=' tasks ცხრილის წაკითხვა მუშაობს, ამიტომ პრობლემა სავარაუდოდ site-media Storage-ის ატვირთვის მოთხოვნაზეა.';
+    }else{
+     connectionNote=' tasks ცხრილის წაკითხვა მუშაობს, მაგრამ INSERT მოთხოვნა ვერ დასრულდა; საჭიროა ჩაწერის მოთხოვნის Network/Console დეტალების შემოწმება.';
+    }
+   }catch(probeError){
+    connectionNote=' Supabase-ის კავშირის სატესტო მოთხოვნაც ვერ შესრულდა.';
+   }
+   reason='სერვერთან კავშირი ვერ შედგა ეტაპზე „'+stage+'“.'+connectionNote+' მოთხოვნა ავტომატურად არ განმეორებულა, რათა დუბლირებული დავალება არ შეიქმნას.';
+  }else if(/row-level security|permission denied|not allowed/i.test(reason)){
+   reason+=' — შეამოწმე tasks ცხრილის INSERT RLS პოლიტიკა და site-media Storage-ის ატვირთვის უფლება.';
+  }
+  console.error('[QULUP] Admin task creation failed:',{stage,taskSaved,error:err});
+  if(msg){msg.className='notice';msg.style.display='block';msg.textContent='❌ დავალება ვერ დაემატა ('+stage+'): '+reason;}
+ }finally{
+  if(btn){btn.disabled=false;btn.textContent='დავალების დამატება';}
+ }
 });
 // Save profile only to the authenticated user's own profile row.
 function openChangePassword(){
