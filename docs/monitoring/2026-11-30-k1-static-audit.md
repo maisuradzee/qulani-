@@ -264,3 +264,10 @@ All three 409 events were POSTs to `qulup_business_campaign_events`; the precise
 The Run136 Security Advisor read reported 35 authenticated SECURITY DEFINER warnings, 54 multiple-permissive-policy warnings, 58 unused-index warnings, 3 RLS/no-policy INFO items and a leaked-password-protection warning. These counts are advisor findings, not proof that every listed object is exploitable. The direct Run135 policy inspection independently confirmed overlapping permissive policies on `public.tasks` (2 SELECT, 3 INSERT, 3 UPDATE, 4 DELETE) using several admin helper functions. No bulk policy/index changes were made.
 
 The Run136 audit did not re-read repository branch protection; the last known Main protection state remains historical and unverified in this snapshot. Production uptime and Netlify deployment SHA remain unknown. No production database or deployment writes were performed.
+
+
+## 9. NEXORA/QULUP integration read-only check — Run135
+
+K1 contains no `NEXORA`/ `nexora` references in its HTML/JavaScript. In the exact QULUP development project, the generic game schema exists, but `qulup_games` contains only one active entry: `qulup-level`. Aggregate game-table counts are 61 sessions, 49 results, 1 progress row, 0 reward rules and 0 reward grants. The public schema has generic quiz/achievement RPCs, but no NEXORA-named tables/functions; there are 0 deployed Edge Functions.
+
+**P2 integration-evidence gap:** this does not prove that no external NEXORA service exists, but the current K1 frontend and CoolANProject registry do not demonstrate a NEXORA game registration, reward-rule mapping or end-to-end QULUP points/progress flow. Do not create a game row, reward rule or ledger entry without the authoritative NEXORA game identifier, signed event contract, idempotency key semantics and approved points mapping. Next acceptance test: NEXORA session → signed/validated QULUP event → exactly-once progress/reward grant → points ledger → player-visible balance/history, with replay and duplicate-event tests.
