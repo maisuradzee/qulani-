@@ -24,10 +24,11 @@ CSS_BLOCK = """#qBusinessCampaignList .q-business-task-card .q-business-task-lin
   text-align:center;
   text-decoration:none;
 }"""
+STRAY_TEXT_NODE = """</style>\n\\n\n<style id="qulup-task-submit-visible-fix">"""
 
 
 def fixture() -> str:
-    return "\\n".join(
+    return "\n".join(
         [
             "function qOpenBusinessSubmission(campaignId){}",
             "async function qSubmitBusinessCampaign(campaignId){}",
@@ -37,6 +38,7 @@ def fixture() -> str:
             LINK_LINE,
             RETURN_LINE,
             """const submit=`<button type="button" class="q-challenge-business-action" onclick="qOpenBusinessSubmission('${safeId}')">შესრულების გაგზავნა</button>`;""",
+            STRAY_TEXT_NODE,
             CSS_BLOCK,
         ]
     )
@@ -50,6 +52,8 @@ class K1BusinessTaskSubmitPatchTests(unittest.TestCase):
         self.assertIn("qTrackBusinessCampaignStart('${safeId}')", patched)
         self.assertIn("${end}${actions}", patched)
         self.assertIn(".q-business-task-actions", patched)
+        self.assertNotIn(STRAY_TEXT_NODE, patched)
+        self.assertNotIn("\\\\n", patched)
         self.assertEqual(patched.count("q-business-task-submit"), 1)
 
     def test_existing_business_challenge_submission_remains_unchanged(self):
@@ -67,13 +71,18 @@ class K1BusinessTaskSubmitPatchTests(unittest.TestCase):
             apply_patch(source)
 
     def test_refuses_ambiguous_renderer_anchor(self):
-        source = fixture() + "\\n" + LINK_LINE
+        source = fixture() + "\n" + LINK_LINE
         with self.assertRaisesRegex(PatchError, "exactly one partner-task link"):
             apply_patch(source)
 
     def test_refuses_missing_css_anchor(self):
         source = fixture().replace(CSS_BLOCK, "")
         with self.assertRaisesRegex(PatchError, "CSS anchor"):
+            apply_patch(source)
+
+    def test_refuses_missing_stray_text_anchor(self):
+        source = fixture().replace(STRAY_TEXT_NODE, "")
+        with self.assertRaisesRegex(PatchError, "stray literal"):
             apply_patch(source)
 
     def test_source_hash_gate_accepts_only_the_expected_bytes(self):
