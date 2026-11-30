@@ -308,7 +308,7 @@ The Draft [PR #8](https://github.com/maisuradzee/qulani-/pull/8) now includes a 
 
 - Candidate v4b SHA-256: 9bc322e9380197d35773b3a36927d8a8a1d207248f6583586daa4d09742be27e
 - K1-to-v3 patcher tests: 8/8; v3-to-v4b race-guard tests: 5/5; inline JavaScript syntax: 13/13
-- The current PR #8 head is 273f1f16069d95c1d6ccebf270769eabc1a36eb1. The earlier CI run 46507429804 passed but executed only the original patcher test file; the workflow has now been updated to run both patcher suites, and a fresh exact-head run is pending.
+- The current PR #8 head is 273f1f16069d95c1d6ccebf270769eabc1a36eb1. The earlier CI run 46507429804 passed but executed only the original patcher test file. The workflow was updated to run both suites, and exact-head run 46507574017 passed all 13 tests.
 - The candidate v4b Chromium screenshot smoke timed out; no v4b desktop/mobile visual acceptance is claimed. Earlier v3 smoke results do not transfer automatically.
 - The submissions table has no unique (user_id, campaign_id) or partial pending/approved index. The new await is client-side race mitigation only; it does not guarantee exactly-once behavior under fetch failure or concurrent requests. No database migration was applied.
 - No authenticated browser flow, production deployment or live smoke test was performed.
