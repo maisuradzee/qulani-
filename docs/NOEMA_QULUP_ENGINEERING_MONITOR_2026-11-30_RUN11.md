@@ -102,6 +102,18 @@ Actual V90 candidate patch test:
 
 The patched candidate is not deployed and is not a replacement for the current Main file. A headless Chromium load timed out in this environment, so no visual screenshot or browser E2E pass is claimed.
 
+## Role and flow static audit
+
+The V90 source contains the following intended flow boundaries:
+
+- Public campaign listing is limited to `status='active'`; the loader splits `campaign_type='task'` into the shared Tasks page and `campaign_type='challenge'` into the Challenges page.
+- The embedded business portal receives the parent QULUP session/context through `qGetBusinessContext`. Its static `qBusinessInit` gate requires a user, client and one of `admin`, `moderator` or `business_manager`; it then checks for a current Supabase session before loading the workspace.
+- Partner campaign create/edit uses `saveCampaignFromModal`, writes new campaigns as `draft`, keeps task reward points and challenge prize descriptions as separate fields, and does not directly credit user balances.
+- Administrator-only code creates business profiles, assigns/removes managers, changes campaign status and reviews submissions. The public campaign loader refreshes after status changes.
+- Challenge submission requires a signed-in QULUP user and uses the dedicated submission flow.
+
+These are static code-path observations only. They do not prove that live RLS policies enforce the same boundaries, that a business manager is restricted to exactly one assigned company, or that the production database contains the expected migrations. Those checks remain blocked by the unavailable read-only Supabase connection.
+
 ## Task creation and campaign workflow
 
 PR #2 adds stage-specific diagnostics for the administrator task-create flow and correctly distinguishes a successful INSERT from a later list-refresh failure. It remains a draft pending one real signed-in post-deploy attempt.
