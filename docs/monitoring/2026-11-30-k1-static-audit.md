@@ -215,3 +215,34 @@ No production DB write, migration, Auth/Storage change, role, points/balance, cr
 - **P2:** moderator UI/server guard mismatch; 3 event-endpoint 409s with cause not proven; floating Supabase JS CDN version; security/performance advisor findings requiring individual review.
 
 **Next:** complete authenticated staging acceptance for PR #8 using admin, partner, moderator and ordinary-user accounts; verify partner task and challenge cards at desktop/mobile sizes; decide the intended moderator review authority before changing either UI or RPC; verify Netlify deployment and production smoke test through an authorized deployment account. Keep the K1 patch candidate separate until those gates pass.
+
+
+## 8. Reproducible issue records and acceptance gates
+
+### QULUP-PARITY-001 — partner task submission parity
+
+- **Severity:** P1 for the intended shared task-completion flow; not a data-loss/security finding.
+- **Baseline:** exact K1 SHA above.
+- **Reproduction:** (1) create one task through the QULUP admin task path; (2) create one `campaign_type='task'` record through the partner business campaign path; (3) sign in as an ordinary user and open the shared task page; (4) compare card structure, outbound target, start tracking, submission/receipt affordance and completion state. Repeat with a partner challenge, whose K1 card already exposes `qOpenBusinessSubmission(campaignId)`.
+- **Observed from K1 source:** partner task card has the shared card layout and outbound target/start tracking, but no in-app completion CTA; partner challenge card already calls the existing business-campaign submission flow. The two data sources remain `tasks/submissions` and `qulup_business_campaigns/qulup_business_campaign_submissions`; no claim is made that they are unified.
+- **Candidate:** PR #8 adds the task CTA using the existing submission path. It is a separate generated candidate, not the K1 file, Main, staging or production.
+- **Tests:** patcher unit tests 8/8 pass; K1 inline JS syntax 12/12 pass. Authenticated user/partner/admin browser E2E and a controlled staging submission/review test are not yet run.
+- **Deployment:** none verified; deploy SHA and smoke test unknown.
+
+### QULUP-AUTHZ-002 — moderator review UI/server mismatch
+
+- **Severity:** P2; current `moderator_users` row count is zero, so no active moderator account was observed in this snapshot.
+- **Reproduction:** (1) use a test identity with a `moderator_users` row but without an `admin_users` row and without JWT `role='admin'`; (2) open the campaign-submission review UI; (3) inspect the rendered approve/reject controls; (4) invoke the existing review action and record the RPC response. Do this only in isolated staging with synthetic data.
+- **Expected:** the UI should not expose an action that the server rejects, or the server permission contract should explicitly include moderators after an approved policy decision.
+- **Observed from source/schema:** K1 client guard allows `qAdminStatus === 'moderator'`; `qulup_business_review_submission` delegates to `qulup_business_is_superadmin()`, which accepts JWT admin role or `admin_users` membership, not moderator membership. The RPC locks the pending submission and performs the review/point-ledger write transactionally.
+- **Root cause:** client and database role predicates are not equivalent.
+- **Change:** none. Do not broaden the RPC or silently remove moderator authority until the intended product permission is established; keep the UI/RPC mismatch visible and test both paths.
+- **Tests:** read-only function/policy inspection only; no moderator identity, RPC write or point award was attempted.
+
+### QULUP-TELEMETRY-003 — event endpoint HTTP 409
+
+- **Severity:** P2 investigation; not yet a confirmed user-facing defect.
+- **Reproduction status:** the 24-hour aggregate shows 3 POST 409 responses to `qulup_business_campaign_events`, but exact SQLSTATE, event payload and request identity were not available. No deterministic reproduction was attempted because the event contents are not yet proven to be idempotent duplicates.
+- **Hypothesis:** the unique `(campaign_id, user_id, event_type)` index may reject repeated view/start events. This remains a hypothesis, not a confirmed root cause.
+- **Next:** inspect only redacted aggregate SQLSTATE/event-type metadata in staging, then add idempotent conflict handling if the product contract confirms repeated tracking events should be no-ops. Do not drop the unique index.
+
