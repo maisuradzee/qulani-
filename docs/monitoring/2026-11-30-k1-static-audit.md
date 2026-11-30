@@ -246,3 +246,21 @@ No production DB write, migration, Auth/Storage change, role, points/balance, cr
 - **Hypothesis:** the unique `(campaign_id, user_id, event_type)` index may reject repeated view/start events. This remains a hypothesis, not a confirmed root cause.
 - **Next:** inspect only redacted aggregate SQLSTATE/event-type metadata in staging, then add idempotent conflict handling if the product contract confirms repeated tracking events should be no-ops. Do not drop the unique index.
 
+
+
+## 8. Run136 telemetry and advisor re-read — 2026-11-30 23:44 Asia/Tbilisi
+
+A later scheduled read-only run obtained a fresh 24-hour Edge API sample after the Run135 log-query endpoint had failed. This replaces the "telemetry unavailable" statement above for the later Run136 window only:
+
+- HTTP 200: 2,444
+- HTTP 201: 2
+- HTTP 204: 7
+- HTTP 304: 42
+- HTTP 409: 3
+- HTTP 5xx: 0 observed
+
+All three 409 events were POSTs to `qulup_business_campaign_events`; the precise conflict/duplicate cause was not established. Do not treat 0 observed 5xx in this sample as a guarantee of continuous uptime.
+
+The Run136 Security Advisor read reported 35 authenticated SECURITY DEFINER warnings, 54 multiple-permissive-policy warnings, 58 unused-index warnings, 3 RLS/no-policy INFO items and a leaked-password-protection warning. These counts are advisor findings, not proof that every listed object is exploitable. The direct Run135 policy inspection independently confirmed overlapping permissive policies on `public.tasks` (2 SELECT, 3 INSERT, 3 UPDATE, 4 DELETE) using several admin helper functions. No bulk policy/index changes were made.
+
+The Run136 audit did not re-read repository branch protection; the last known Main protection state remains historical and unverified in this snapshot. Production uptime and Netlify deployment SHA remain unknown. No production database or deployment writes were performed.
