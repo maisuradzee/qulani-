@@ -21,7 +21,7 @@ def fixture() -> str:
     return "\n".join([
         "async function qLoadMyBusinessSubmissions(){}",
         "function qOpenBusinessSubmission(campaignId){}",
-        "const submit = \"class=\\\"blue-btn q-business-task-submit\\\"\";",
+        "const submit = 'q-business-task-submit qOpenBusinessSubmission(campaignId)';",
         "async function qLoadBusinessCampaigns(force=false){",
         "  try{",
         QUERY_LINE,
@@ -36,6 +36,7 @@ class K1SubmissionStateRacePatchTests(unittest.TestCase):
         self.assertIn(PATCH_BLOCK, patched)
         self.assertLess(patched.index("await qLoadMyBusinessSubmissions()"), patched.index(QUERY_LINE))
         self.assertIn("qOpenBusinessSubmission", patched)
+        self.assertIn("q-business-task-submit", patched)
 
     def test_refuses_second_application(self):
         with self.assertRaisesRegex(PatchError, "already present"):
