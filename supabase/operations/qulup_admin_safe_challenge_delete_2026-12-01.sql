@@ -17,7 +17,8 @@ DECLARE
   v_top integer := 0;
   v_ledger integer := 0;
 BEGIN
-  IF auth.uid() IS NULL OR NOT public.current_user_is_admin() THEN
+  IF auth.uid() IS NULL
+     OR NOT (public.current_user_is_admin() OR public.qulup_is_admin()) THEN
     RAISE EXCEPTION 'Only QULUP administrators can delete challenges'
       USING errcode = '42501';
   END IF;
