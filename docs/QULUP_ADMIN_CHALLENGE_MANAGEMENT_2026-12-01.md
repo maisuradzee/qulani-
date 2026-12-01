@@ -22,7 +22,7 @@ The existing UI derived the admin management list from the shared public challen
 
 ## Safe delete protection
 
-The frontend calls `admin_delete_qulup_challenge(uuid)`. This SECURITY DEFINER function checks `auth.uid()` and `current_user_is_admin()`, is executable by `authenticated` only (not `anon`), and rejects deletion if progress, submissions, top-performances or reward-ledger rows reference the challenge. In that case the admin must deactivate it instead, preserving user/financial history.
+The frontend calls `admin_delete_qulup_challenge(uuid)`. This SECURITY DEFINER function checks `auth.uid()` plus either `current_user_is_admin()` or `qulup_is_admin()`, so it supports the two existing QULUP admin registries. EXECUTE is granted only to `authenticated`, not `anon`. It rejects deletion if progress, submissions, top-performances or reward-ledger rows reference the challenge. In that case the admin must deactivate it instead, preserving user/financial history.
 
 ## Verification
 
