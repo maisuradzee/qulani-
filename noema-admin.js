@@ -138,7 +138,6 @@
    panel.textContent='ნაშრომის ჩატვირთვა ვერ მოხერხდა: '+(error.message||'უცნობი შეცდომა');
    button.textContent='ხელახლა ცდა';
    button.disabled=false;
-   button.onclick=()=>loadFullText(projectId,button);
    return;
   }
   button.disabled=false;
