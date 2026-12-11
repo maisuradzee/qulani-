@@ -1,0 +1,55 @@
+name: QULUP NOEMA integration checks
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '_worker.js'
+      - 'noema-admin.js'
+      - 'noema-admin.css'
+      - '_headers'
+      - 'index.html'
+      - '.github/workflows/noema-admin-check.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Check Pages worker module syntax
+        run: node --input-type=module --check < _worker.js
+      - name: Check QULUP browser module syntax
+        run: node --check noema-admin.js
+      - name: Validate integration contract
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+
+          worker = Path("_worker.js").read_text(encoding="utf-8")
+          script = Path("noema-admin.js").read_text(encoding="utf-8")
+          styles = Path("noema-admin.css").read_text(encoding="utf-8")
+          headers = Path("_headers").read_text(encoding="utf-8")
+          html = Path("index.html").read_text(encoding="utf-8")
+
+          required = {
+              "Cloudflare Pages static fallback": "env.ASSETS.fetch(request)" in worker,
+              "Admin-only button insertion point": 'id="adminTaskPanel"' in html and 'id="q-noema-launch"' in worker,
+              "Dedicated NOEMA page": 'id="page-noema"' in worker,
+              "Admin role guard": "qAdminStatus==='admin'" in script,
+              "RLS deletion ledger": "qulup_noema_project_deletions" in script,
+              "Authenticated actor recorded": "deleted_by:window.qUser.id" in script,
+              "Latest catalogue source": "raw.githubusercontent.com/maisuradzee/bibmom/main/data/research.json" in script,
+              "CSP permits catalogue source": "https://raw.githubusercontent.com" in headers,
+              "Paper reader styling": ".q-noema-fulltext" in styles,
+          }
+          failed = [name for name, ok in required.items() if not ok]
+          for name, ok in required.items():
+              print(("PASS" if ok else "FAIL") + " — " + name)
+          if failed:
+              raise SystemExit("NOEMA integration contract failed: " + ", ".join(failed))
+          PY
