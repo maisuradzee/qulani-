@@ -81,11 +81,12 @@
   }
   root.innerHTML=visible.map(row=>{
    const href=sourceHref(row);
+   const canRead=!!href;
    const version=row.version?'v'+String(row.version):'ვერსია მითითებული არ არის';
    const source=href
-    ?'<a class="q-noema-source-link" href="'+escapeHtml(href)+'" target="_blank" rel="noopener noreferrer">სრული ნაშრომის ნახვა ↗</a>'
+    ?'<a class="q-noema-source-link" href="'+escapeHtml(href)+'" target="_blank" rel="noopener noreferrer">GitHub-ზე გახსნა ↗</a>'
     :'<span class="q-noema-source-link">ფაილის ბმული მიუწვდომელია</span>';
-   return '<article class="q-noema-card">'+
+   return '<article class="q-noema-card" data-q-noema-card="'+escapeHtml(row.id)+'">'+
     '<div class="q-noema-card-top"><span class="q-noema-id">'+escapeHtml(row.id)+'</span>'+
      '<span class="q-noema-version">'+escapeHtml(version)+'</span></div>'+
     '<h2>'+escapeHtml(row.title||'უსათაურო კვლევა')+'</h2>'+
@@ -93,12 +94,54 @@
     '<div class="q-noema-card-meta"><span class="q-noema-pill">'+escapeHtml(row.category||'სხვა მიმართულება')+'</span>'+
      '<span>'+formatDate(row.date)+'</span>'+statusMarkup(row.status)+'</div>'+
     '<div class="q-noema-card-actions">'+source+
+     (canRead?'<button type="button" class="q-noema-read" data-q-noema-read="'+escapeHtml(row.id)+'">სრული ტექსტი</button>':'')+
      '<button type="button" class="q-noema-remove" data-q-noema-remove="'+escapeHtml(row.id)+'">QULUP-დან წაშლა</button></div>'+
     '</article>';
   }).join('');
   root.querySelectorAll('[data-q-noema-remove]').forEach(button=>{
    button.addEventListener('click',()=>removeProject(button.getAttribute('data-q-noema-remove')));
   });
+  root.querySelectorAll('[data-q-noema-read]').forEach(button=>{
+   button.addEventListener('click',()=>loadFullText(button.getAttribute('data-q-noema-read'),button));
+  });
+ }
+
+ async function loadFullText(projectId,button){
+  if(!isAdmin())return;
+  const row=rows.find(item=>String(item.id)===String(projectId));
+  const fileUrl=sourceHref(row||{});
+  if(!row||!fileUrl)return;
+  const card=button.closest('.q-noema-card');
+  if(!card)return;
+  const existing=card.querySelector('.q-noema-fulltext');
+  if(existing){
+   existing.hidden=!existing.hidden;
+   button.textContent=existing.hidden?'სრული ტექსტი':'ტექსტის დამალვა';
+   return;
+  }
+  const panel=document.createElement('div');
+  panel.className='q-noema-fulltext';
+  panel.textContent='სრული ნაშრომი იტვირთება…';
+  card.appendChild(panel);
+  button.disabled=true;
+  button.textContent='იტვირთება…';
+  try{
+   const rawUrl=fileUrl.replace('https://github.com/','https://raw.githubusercontent.com/').replace('/blob/','/');
+   const response=await fetch(rawUrl+'?nocache='+Date.now(),{cache:'no-store'});
+   if(!response.ok)throw new Error('კვლევითი ფაილის პასუხია HTTP '+response.status+'.');
+   const markdown=await response.text();
+   const pre=document.createElement('pre');
+   pre.textContent=markdown;
+   panel.replaceChildren(pre);
+   button.textContent='ტექსტის დამალვა';
+  }catch(error){
+   panel.textContent='ნაშრომის ჩატვირთვა ვერ მოხერხდა: '+(error.message||'უცნობი შეცდომა');
+   button.textContent='ხელახლა ცდა';
+   button.disabled=false;
+   button.onclick=()=>loadFullText(projectId,button);
+   return;
+  }
+  button.disabled=false;
  }
  async function loadCatalogue(silent){
   if(!isAdmin()){
