@@ -1,0 +1,55 @@
+
+/* NOEMA research library — administrator-only QULUP module */
+.q-noema-launch{display:flex;align-items:center;gap:15px;padding:17px 18px;margin:0 0 18px;border:1px solid #cfe0f5;border-radius:17px;background:linear-gradient(112deg,#f2f7ff,#fff 76%);box-shadow:0 5px 17px #17365d0a}
+.q-noema-launch-mark{width:46px;height:46px;flex:0 0 46px;display:grid;place-items:center;border-radius:14px;background:linear-gradient(145deg,#102b5c,#1769c8);color:#fff;font-size:23px;font-weight:900;box-shadow:0 5px 12px #153d7628}
+.q-noema-launch-copy{display:grid;gap:4px;min-width:0;flex:1}
+.q-noema-launch-copy strong{font-size:15px;color:#102957}
+.q-noema-launch-copy span{font-size:12px;color:#66758e;line-height:1.5}
+.q-noema-launch-button,.q-noema-refresh,.q-noema-back{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:42px;padding:10px 14px;border:1px solid #cbdcf2;border-radius:12px;background:#0b67cf;color:#fff;font-weight:800;white-space:nowrap}
+.q-noema-launch-button:hover,.q-noema-refresh:hover{filter:brightness(1.05)}
+.q-noema-page{min-height:70vh}
+.q-noema-shell{max-width:1320px;margin:0 auto;padding:clamp(14px,2.5vw,30px)}
+.q-noema-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;margin:4px 0 20px}
+.q-noema-eyebrow{color:#3974b9;font-size:11px;font-weight:900;letter-spacing:1.7px;margin-bottom:7px}
+.q-noema-heading h1{font-size:clamp(23px,3vw,32px);line-height:1.2;margin:0 0 8px;color:#0c2859}
+.q-noema-heading p{margin:0;max-width:760px;color:#63738e;line-height:1.55}
+.q-noema-back{background:#fff;color:#1d4f88;flex:0 0 auto}
+.q-noema-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:0 0 15px}
+.q-noema-metrics>div{padding:14px 15px;border:1px solid #e0e9f5;border-radius:14px;background:#fff;min-width:0}
+.q-noema-metrics span{display:block;color:#687893;font-size:11px;line-height:1.35}
+.q-noema-metrics strong{display:block;color:#12346a;font-size:23px;font-weight:900;margin-top:5px;overflow-wrap:anywhere}
+.q-noema-toolbar{display:grid;grid-template-columns:minmax(220px,1fr) minmax(200px,.72fr) auto;align-items:end;gap:10px;padding:13px;border:1px solid #e0e9f5;border-radius:15px;background:#fff}
+.q-noema-toolbar label{display:grid;gap:6px;color:#52647f;font-size:11px;font-weight:800}
+.q-noema-toolbar input,.q-noema-toolbar select{width:100%;height:42px;min-width:0;padding:9px 12px;border:1px solid #dce5f1;border-radius:10px;background:#fbfdff;color:#142b50;font-size:13px}
+.q-noema-refresh{background:#eef5ff;color:#13569c}
+.q-noema-sync{min-height:34px;padding:11px 3px 7px;color:#64748b;font-size:12px}
+.q-noema-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.q-noema-card{display:flex;flex-direction:column;min-width:0;padding:17px;border:1px solid #e0e9f5;border-radius:16px;background:#fff;box-shadow:0 5px 17px #153a7008}
+.q-noema-card-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.q-noema-id{color:#56708f;font:800 11px ui-monospace,SFMono-Regular,Menlo,monospace;overflow-wrap:anywhere}
+.q-noema-version{flex:0 0 auto;padding:5px 9px;border-radius:999px;background:#eaf3ff;color:#14569b;font-size:11px;font-weight:900}
+.q-noema-card h2{font-size:16px;line-height:1.4;color:#102957;margin:0 0 9px}
+.q-noema-summary{color:#5d6d84;font-size:12px;line-height:1.65;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden;min-height:78px}
+.q-noema-card-meta{display:flex;flex-wrap:wrap;align-items:center;gap:7px;margin:12px 0;color:#6b7b92;font-size:11px}
+.q-noema-pill{padding:4px 8px;border-radius:999px;background:#f0f4fa;color:#52647f;font-weight:750}
+.q-noema-pill.preliminary{background:#fff5dd;color:#8a6100}
+.q-noema-pill.published{background:#e6f7ed;color:#187346}
+.q-noema-card-actions{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:auto;padding-top:12px;border-top:1px solid #edf1f7}
+.q-noema-source-link{color:#0b67cf;font-size:12px;font-weight:850;text-decoration:none}
+.q-noema-source-link:hover{text-decoration:underline}
+.q-noema-remove{padding:8px 10px;border:1px solid #ffd4d4;border-radius:10px;background:#fff4f4;color:#b4232b;font-size:11px;font-weight:850}
+.q-noema-remove:hover{background:#ffe8e8}
+.q-noema-remove:disabled,.q-noema-refresh:disabled{opacity:.55;cursor:wait}
+.q-noema-empty{grid-column:1/-1;padding:28px 18px;text-align:center;border:1px dashed #cbd8e8;border-radius:15px;background:#fff;color:#687893;line-height:1.6}
+.q-noema-footnote{margin:18px 0 8px;color:#73819a;font-size:11px;line-height:1.6}
+.q-noema-footnote a{color:#356fae;font-weight:800}
+@media(max-width:760px){
+ .q-noema-launch{align-items:flex-start;flex-wrap:wrap;padding:14px}
+ .q-noema-launch-copy{flex-basis:calc(100% - 62px)}
+ .q-noema-launch-button{width:100%}
+ .q-noema-heading{flex-direction:column}
+ .q-noema-back{align-self:flex-start}
+ .q-noema-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .q-noema-toolbar{grid-template-columns:1fr}
+ .q-noema-list{grid-template-columns:1fr}
+}
