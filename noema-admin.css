@@ -34,7 +34,11 @@
 .q-noema-pill{padding:4px 8px;border-radius:999px;background:#f0f4fa;color:#52647f;font-weight:750}
 .q-noema-pill.preliminary{background:#fff5dd;color:#8a6100}
 .q-noema-pill.published{background:#e6f7ed;color:#187346}
-.q-noema-card-actions{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:auto;padding-top:12px;border-top:1px solid #edf1f7}
+.q-noema-card-actions{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:auto;padding-top:12px;border-top:1px solid #edf1f7}
+.q-noema-read{padding:8px 10px;border:1px solid #cfe0f7;border-radius:10px;background:#f0f6ff;color:#15569a;font-size:11px;font-weight:850}
+.q-noema-read:hover{background:#e2efff}
+.q-noema-fulltext{margin-top:13px;padding:13px;border:1px solid #dce7f5;border-radius:12px;background:#f8fbff;max-height:620px;overflow:auto}
+.q-noema-fulltext pre{margin:0;color:#33445f;font:12px/1.65 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
 .q-noema-source-link{color:#0b67cf;font-size:12px;font-weight:850;text-decoration:none}
 .q-noema-source-link:hover{text-decoration:underline}
 .q-noema-remove{padding:8px 10px;border:1px solid #ffd4d4;border-radius:10px;background:#fff4f4;color:#b4232b;font-size:11px;font-weight:850}
