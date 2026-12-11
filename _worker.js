@@ -35,9 +35,9 @@ export default {
         '    <strong>NOEMA — კვლევითი ბიბლიოთეკა</strong>',
         '    <span>იხილე კვლევითი პროექტების მიმდინარე ვერსიები და მართე QULUP-ის ბიბლიოთეკა.</span>',
         '  </div>',
-        '  <button type="button" class="q-noema-launch-button" onclick="showPage(\\'noema\\')">NOEMA-ს გახსნა <span aria-hidden="true">→</span></button>',
+        '  <button type="button" class="q-noema-launch-button" onclick="showPage(\'noema\')">NOEMA-ს გახსნა <span aria-hidden="true">→</span></button>',
         '</section>'
-      ].join("\\n");
+      ].join("\n");
 
       const page = [
         '<section id="page-noema" class="page-view q-noema-page" aria-labelledby="qNoemaTitle">',
@@ -46,7 +46,7 @@ export default {
         '      <div class="q-noema-eyebrow">QULUP · ADMINISTRATOR ONLY</div>',
         '      <h1 id="qNoemaTitle">NOEMA — კვლევითი ბიბლიოთეკა</h1>',
         '      <p>NOEMA-ს კვლევითი პროექტების მიმდინარე ვერსიები. გვერდი მონაცემებს პირდაპირ NOEMA-ს მთავარ კატალოგიდან აახლებს.</p>',
-        '    </div><button type="button" class="q-noema-back" onclick="showPage(\\'admin\\')">← ადმინისტრატორის გვერდი</button></div>',
+        '    </div><button type="button" class="q-noema-back" onclick="showPage(\'admin\')">← ადმინისტრატორის გვერდი</button></div>',
         '    <div class="q-noema-metrics" aria-live="polite">',
         '      <div><span>ხელმისაწვდომი პროექტები</span><strong id="qNoemaVisibleCount">—</strong></div>',
         '      <div><span>სულ კატალოგში</span><strong id="qNoemaTotalCount">—</strong></div>',
@@ -63,12 +63,12 @@ export default {
         '    <div class="q-noema-footnote">ვერსიის წყარო: <a href="https://github.com/maisuradzee/bibmom" target="_blank" rel="noopener noreferrer">NOEMA / bibmom · Main</a>. QULUP-დან წაშლა მალავს ჩანაწერს ამ ბიბლიოთეკაში და ინახავს ადმინისტრაციულ ჩანაწერს; NOEMA-ს თავდაპირველი კვლევითი ფაილი უცვლელი რჩება.</div>',
         '  </div>',
         '</section>'
-      ].join("\\n");
+      ].join("\n");
 
-      html = html.replace(adminMarker, adminMarker + "\\n" + launcher);
-      html = html.replace(mainMarker, page + "\\n" + mainMarker);
-      html = html.replace("</head>", '<link rel="stylesheet" href="/noema-admin.css">\\n</head>');
-      html = html.replace("</body>", '<script src="/noema-admin.js" defer></script>\\n</body>');
+      html = html.replace(adminMarker, adminMarker + "\n" + launcher);
+      html = html.replace(mainMarker, page + "\n" + mainMarker);
+      html = html.replace("</head>", '<link rel="stylesheet" href="/noema-admin.css">\n</head>');
+      html = html.replace("</body>", '<script src="/noema-admin.js" defer></script>\n</body>');
 
       const headers = new Headers(response.headers);
       headers.delete("content-length");
