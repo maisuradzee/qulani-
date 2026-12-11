@@ -6,6 +6,7 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     const response = await env.ASSETS.fetch(request);
+    const originalResponse = response.clone();
 
     if (
       request.method !== "GET" ||
@@ -17,7 +18,7 @@ export default {
       let html = await response.text();
 
       if (html.includes('id="q-noema-launch"') || html.includes('id="page-noema"')) {
-        return response;
+        return originalResponse;
       }
 
       const adminMarker = '<div class="panel" id="adminTaskPanel" style="display:none">';
@@ -25,7 +26,7 @@ export default {
       if (!html.includes(adminMarker) || !html.includes(mainMarker) ||
           !html.includes("</head>") || !html.includes("</body>")) {
         console.error("[QULUP NOEMA] HTML injection markers were not found; serving original page.");
-        return response;
+        return originalResponse;
       }
 
       const launcher = [
@@ -83,7 +84,7 @@ export default {
       });
     } catch (error) {
       console.error("[QULUP NOEMA] HTML transformation failed; serving original page.", error);
-      return response;
+      return originalResponse;
     }
   }
 };
