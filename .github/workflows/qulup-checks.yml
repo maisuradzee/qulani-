@@ -28,7 +28,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Check Cloudflare Pages worker syntax
+      - name: Validate accessibility assets\n        run: |\n          node --check accessibility.js\n          test -s accessibility.css\n      - name: Check Cloudflare Pages worker syntax
         run: node --input-type=module --check < _worker.js
       - name: Check QULUP domain and retired integrations
         run: |
