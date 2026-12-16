@@ -38,10 +38,11 @@ async function auditState(page, label) {
 
 async function main() {
   const browser = await chromium.launch({ headless: true });
-  const page = await browser.newPage({
+  const context = await browser.newContext({
     viewport: { width: 1365, height: 900 },
     reducedMotion: "reduce"
   });
+  const page = await context.newPage();
   page.setDefaultTimeout(15000);
   page.on("pageerror", (error) => console.error("[browser page error] " + error.message));
 
