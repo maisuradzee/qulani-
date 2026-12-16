@@ -2537,14 +2537,34 @@ body{background:radial-gradient(ellipse at 50% 0%,#142746 0,#070e19 42%,#03070d 
   html.q-auth-session-hint #loggedInChip { display:flex !important; }
   html.q-auth-session-hint #logoutBtn { display:inline-flex !important; }
   .topbar > .rightbar {
-    min-width:280px !important;
-    flex-wrap:nowrap !important;
-    justify-content:flex-end !important;
+    width:292px !important;
+    min-width:292px !important;
+    display:grid !important;
+    grid-template-columns:40px 190px 40px !important;
+    align-items:center !important;
     gap:8px !important;
+    flex-wrap:nowrap !important;
+    justify-content:initial !important;
   }
+  #qHeaderNotificationBell { grid-column:1; width:40px !important; height:40px !important; }
   #loggedOutActions,
-  #loggedInChip,
-  #logoutBtn { flex-shrink:0 !important; }
+  #loggedInChip {
+    grid-column:2;
+    width:190px !important;
+    max-width:190px !important;
+    justify-self:end;
+    flex-shrink:0 !important;
+  }
+  #loggedOutActions { justify-content:flex-end !important; gap:7px !important; }
+  #loggedInChip { overflow:hidden; }
+  #logoutBtn {
+    grid-column:3;
+    width:40px !important;
+    height:40px !important;
+    min-width:40px !important;
+    padding:5px !important;
+    flex-shrink:0 !important;
+  }
   .balance-luxe { min-width:0; }
   .balance-number-line,
   .balance-stat strong,
@@ -3767,7 +3787,7 @@ async function qReviewBusinessCampaign(id,status){
 }
 window.qOpenBusinessSubmission=qOpenBusinessSubmission;window.qSubmitBusinessCampaign=qSubmitBusinessCampaign;window.qReviewBusinessCampaign=qReviewBusinessCampaign;
 
-function renderAll(){if(qUser){qLoadMyBusinessSubmissions();}const loggedIn=!!(window.qUser);const out=document.getElementById("loggedOutActions");const chip=document.getElementById("loggedInChip");if(out)out.style.setProperty("display",loggedIn?"none":"flex","important");if(chip)chip.style.setProperty("display",loggedIn?"flex":"none","important");const profileNav=document.getElementById("profileNavBtn");if(profileNav)profileNav.style.display=loggedIn?"grid":"none";const historyNav=document.getElementById("historyNavBtn");if(historyNav)historyNav.style.display=loggedIn?"grid":"none";qSetText("balancePoints",fmt(state.points));qUpdateBalanceCard();qSetText("headerPoints",fmt(state.points));qSetText("profilePoints",fmt(state.points));qSetText("completedCount",state.completed);qSetText("rewardCount",rewards.length-state.redeemed.length);qSetText("headerName",[state.profile.firstName,state.profile.lastName].filter(Boolean).join(" ")||"პროფილის შევსება");qSetValue("firstName",state.profile.firstName||"");qSetValue("lastName",state.profile.lastName||"");qSetValue("email",state.profile.email||"");qSetValue("phone",state.profile.phone||"");qSetHTML("homeTasks",[...tasks].sort((a,b)=>new Date(b.created_at||b.createdAt||b.created_on||0).getTime()-new Date(a.created_at||a.createdAt||a.created_on||0).getTime()).slice(0,2).map(taskCard).join(""));qSetHTML("allTasks",tasks.filter(t=>taskFilter==="all"||(taskFilter==="receipt"&&t.kind==="receipt")||(taskFilter==="survey"&&t.kind==="survey")||(taskFilter==="available"&&!state.submissions.some(s=>s.taskId===t.id&&s.status!=="rejected"))).map(taskCard).join("")||'<div class="empty">ამ ფილტრში დავალებები არ არის.</div>');qSetHTML("homeRewards",[...rewards].sort((a,b)=>new Date(b.created_at||b.createdAt||b.created_on||0).getTime()-new Date(a.created_at||a.createdAt||a.created_on||0).getTime()).slice(0,2).map(rewardCard).join(""));qSetHTML("allRewards",rewards.map(rewardCard).join(""));qRenderPartnerCompanies();renderHistory();const logged=!!(typeof qUser!=="undefined"&&qUser);if(out)out.style.setProperty("display",logged?"none":"flex","important");if(chip)chip.style.setProperty("display",logged?"flex":"none","important");if(logged){qSetText("headerName",[state.profile.firstName,state.profile.lastName].filter(Boolean).join(" ")||"პროფილის შევსება");qSetText("headerPoints",window.qPointsVisible===false?"•••":fmt(state.points));}const eye=document.getElementById("togglePointsBtn");if(eye){eye.textContent=window.qPointsVisible===false?"◎":"◉";eye.title=window.qPointsVisible===false?"ქულების ჩვენება":"ქულების დამალვა";eye.setAttribute("aria-label",eye.title);}const logout=document.getElementById("logoutBtn");if(logout)logout.style.display=logged?"inline-flex":"none";const menuLogout=document.getElementById("accountMenuLogoutItem");if(menuLogout)menuLogout.hidden=!logged;const mw=document.getElementById("accountMenuWrap");if(mw)mw.style.display="flex";if(!logged)closeAccountMenu();qLoadBusinessCampaigns();}
+function renderAll(){if(qUser){qLoadMyBusinessSubmissions();}const loggedIn=!!(window.qUser);const out=document.getElementById("loggedOutActions");const chip=document.getElementById("loggedInChip");if(out)out.style.setProperty("display",loggedIn?"none":"flex","important");if(chip)chip.style.setProperty("display",loggedIn?"flex":"none","important");const profileNav=document.getElementById("profileNavBtn");if(profileNav)profileNav.style.display=loggedIn?"grid":"none";const historyNav=document.getElementById("historyNavBtn");if(historyNav)historyNav.style.display=loggedIn?"grid":"none";qSetText("balancePoints",fmt(state.points));qUpdateBalanceCard();qSetText("headerPoints",fmt(state.points));qSetText("profilePoints",fmt(state.points));qSetText("completedCount",state.completed);qSetText("rewardCount",rewards.length-state.redeemed.length);qSetText("headerName",[state.profile.firstName,state.profile.lastName].filter(Boolean).join(" ")||"პროფილის შევსება");qSetValue("firstName",state.profile.firstName||"");qSetValue("lastName",state.profile.lastName||"");qSetValue("email",state.profile.email||"");qSetValue("phone",state.profile.phone||"");qSetHTML("homeTasks",[...tasks].sort((a,b)=>new Date(b.created_at||b.createdAt||b.created_on||0).getTime()-new Date(a.created_at||a.createdAt||a.created_on||0).getTime()).slice(0,2).map(taskCard).join(""));qSetHTML("allTasks",tasks.filter(t=>taskFilter==="all"||(taskFilter==="receipt"&&t.kind==="receipt")||(taskFilter==="survey"&&t.kind==="survey")||(taskFilter==="available"&&!state.submissions.some(s=>s.taskId===t.id&&s.status!=="rejected"))).map(taskCard).join("")||'<div class="empty">ამ ფილტრში დავალებები არ არის.</div>');qSetHTML("homeRewards",[...rewards].sort((a,b)=>new Date(b.created_at||b.createdAt||b.created_on||0).getTime()-new Date(a.created_at||a.createdAt||a.created_on||0).getTime()).slice(0,2).map(rewardCard).join(""));qSetHTML("allRewards",rewards.map(rewardCard).join(""));qRenderPartnerCompanies();renderHistory();const logged=!!(typeof qUser!=="undefined"&&qUser);if(out)out.style.setProperty("display",logged?"none":"flex","important");if(chip)chip.style.setProperty("display",logged?"flex":"none","important");if(logged){qSetText("headerName",[state.profile.firstName,state.profile.lastName].filter(Boolean).join(" ")||"პროფილის შევსება");qSetText("headerPoints",window.qPointsVisible===false?"•••":fmt(state.points));}const eye=document.getElementById("togglePointsBtn");if(eye){eye.textContent=window.qPointsVisible===false?"◎":"◉";eye.title=window.qPointsVisible===false?"ქულების ჩვენება":"ქულების დამალვა";eye.setAttribute("aria-label",eye.title);}const logout=document.getElementById("logoutBtn");if(logout)logout.style.display=logged&&window.innerWidth>=761?"inline-flex":"none";const menuLogout=document.getElementById("accountMenuLogoutItem");if(menuLogout)menuLogout.hidden=!logged;const mw=document.getElementById("accountMenuWrap");if(mw)mw.style.display="flex";if(!logged)closeAccountMenu();qLoadBusinessCampaigns();}
 function filterTasks(f){taskFilter=f;document.querySelectorAll("#taskFilters .filter").forEach(b=>b.classList.toggle("active",b.dataset.filter===f));renderAll()}
 function openTask(id){const t=tasks.find(x=>x.id===id);if(!t)return;currentTaskId=id;document.getElementById("taskModalTitle").textContent=t.title;document.getElementById("taskModalSubtitle").textContent=`ჯილდო: ${t.points} ქულა`;document.getElementById("taskModalBody").innerHTML=`<p>${qEscapeHtml(t.detail||'').replace(/\n/g,'<br>')}</p><div class="notice">დემო რეჟიმი: ეს ფორმა დავალებას ბრაუზერის ისტორიაში დაამატებს. ქულები ავტომატურად არ ჩაირიცხება.</div><div class="field"><label for="taskNote">შენიშვნა / პასუხი</label><textarea id="taskNote" placeholder="${t.kind==="survey"?"ჩაწერე შენი პასუხი...":"აღწერე შესრულებული დავალება..."}"></textarea></div>${t.kind==="receipt"?'<div class="field"><label for="receiptFile">ქვითრის ფოტო (დემო)</label><input id="receiptFile" type="file" accept="image/*,.pdf"><small class="muted">ფაილი არ აიტვირთება სერვერზე — მხოლოდ ფორმის შესავსებადაა.</small></div>':''}`;document.getElementById("submitTaskBtn").disabled=false;openModal("taskModal")}
 function submitTask(){const t=tasks.find(x=>x.id===currentTaskId);if(!t)return;const note=document.getElementById("taskNote")?.value.trim()||"";const file=document.getElementById("receiptFile")?.files?.[0];if(t.kind==="receipt"&&!note&&!file){toast("გთხოვ, დაამატე შენიშვნა ან აირჩიე ქვითრის ფაილი.");return}state.submissions.unshift({id:Date.now(),taskId:t.id,title:t.title,points:t.points,note,status:"pending",date:new Date().toLocaleString("ka-GE")});saveState();closeModal("taskModal");showPage("history");toast("დავალება გაიგზავნა — სტატუსი: მოლოდინში")}
