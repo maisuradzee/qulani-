@@ -5,6 +5,9 @@ on:
     branches: [main]
     paths:
       - '_worker.js'
+      - 'wrangler.jsonc'
+      - 'package.json'
+      - '.assetsignore'
       - '_headers'
       - 'index.html'
       - 'test.html'
@@ -30,6 +33,22 @@ jobs:
       - uses: actions/checkout@v4
       - name: Check Cloudflare Pages worker syntax
         run: node --input-type=module --check < _worker.js
+      - name: Check Workers Static Assets configuration
+        run: |
+          node - <<'NODE'
+          const fs = require('node:fs');
+          const config = JSON.parse(fs.readFileSync('wrangler.jsonc', 'utf8'));
+          const pkg = JSON.parse(fs.readFileSync('package.json', 'utf8'));
+          const ignored = fs.readFileSync('.assetsignore', 'utf8');
+          if (config.name !== 'qulups') throw new Error('Worker name must match dashboard project');
+          if (config.main !== './_worker.js') throw new Error('Unexpected Worker entry point');
+          if (config.assets?.directory !== './' || config.assets?.binding !== 'ASSETS' || config.assets?.run_worker_first !== true) throw new Error('Static Assets binding/configuration mismatch');
+          if (!Object.prototype.hasOwnProperty.call(config, 'previews')) throw new Error('Worker Previews block is required');
+          if (pkg.devDependencies?.wrangler !== '4.168.0') throw new Error('Wrangler version must remain pinned to the tested Preview-compatible release');
+          if (!ignored.split(/\\r?\\n/).includes('_worker.js')) throw new Error('Worker source must not be published as a static asset');
+          if (!/PREVIEW_HOST_SUFFIX/.test(fs.readFileSync('_worker.js', 'utf8'))) throw new Error('Preview hostname handling missing');
+          console.log('PASS — Workers Static Assets and Preview configuration');
+          NODE
       - name: Check QULUP domain and retired integrations
         run: |
           python - <<'PY'
