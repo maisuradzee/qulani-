@@ -49,7 +49,7 @@ jobs:
               assert "netlify.app" not in source.lower(), f"Legacy hosting reference in {name}"
               assert "qulani.netlify.app" not in source.lower(), f"Legacy OAuth destination in {name}"
               assert "noema" not in source.lower(), f"Retired NOEMA integration in {name}"
-          assert "noema" not in worker.lower()
+          assert "noema" not in worker.lower()\n          assert "A11Y_SCRIPT" in worker, "Accessibility runtime missing"\n          assert "A11Y_STYLE" in worker, "Accessibility focus and contrast styles missing"\n          assert "aria-live" in worker and "aria-modal" in worker, "Required ARIA support missing"
           print("PASS — Cloudflare Pages worker")
           print("PASS — Canonical HTTPS host")
           print("PASS — No active NOEMA frontend integration")
