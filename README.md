@@ -9,7 +9,6 @@ Production website: https://qulups.ge/
 - Build output directory: repository root (`/`)
 - Entry page: `index.html`
 - Canonical hostname: `qulups.ge` (HTTPS)
-- Netlify is not used.
 
 ## Authentication
 - Google OAuth, email confirmation and password-reset links return to `https://qulups.ge/`.
