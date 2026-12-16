@@ -6,6 +6,7 @@ on:
       - fix/wcag-22-aa-2026-12-16
     paths:
       - scripts/apply-wcag-fixes.mjs
+      - tests/accessibility-audit.cjs
       - .github/workflows/wcag-22-aa.yml
   pull_request:
     branches:
@@ -21,7 +22,7 @@ permissions:
 
 jobs:
   apply-fixes:
-    if: github.event_name == 'push'
+    if: github.event_name == 'push' && (contains(join(github.event.head_commit.added, ','), 'scripts/apply-wcag-fixes.mjs') || contains(join(github.event.head_commit.modified, ','), 'scripts/apply-wcag-fixes.mjs'))
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -49,7 +50,7 @@ jobs:
           fi
 
   accessibility-audit:
-    if: github.event_name == 'pull_request'
+    if: github.event_name == 'pull_request' || github.event_name == 'push'
     runs-on: ubuntu-latest
     steps:
       - name: Check out pull request
