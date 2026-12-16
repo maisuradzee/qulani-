@@ -1,9 +1,10 @@
 /**
- * QULUP Cloudflare Worker with Static Assets.
+ * QULUP Cloudflare Worker with Static Assets and isolated branch Previews.
  * Canonical HTTPS host plus WCAG 2.2 AA accessibility enhancements.
  */
 const CANONICAL_HOST = "qulups.ge";
-// Worker Preview hostname: <preview-name>-qulups.l-maisuradze385.workers.dev
+// Cloudflare Worker Preview host: <preview-name>-qulups.<account-subdomain>.workers.dev
+// Keep the stable production workers.dev hostname redirected to the canonical domain.
 const PREVIEW_HOST_SUFFIX = "-qulups.l-maisuradze385.workers.dev";
 const IMMUTABLE_ASSET_PATH = /^\/assets\/k1-[a-f0-9]{16}\.webp$/i;
 const A11Y_STYLE = `:where(button,a,input,select,textarea,[tabindex]:not([tabindex="-1"]),[role="button"]):focus-visible{outline:3px solid #075fc7!important;outline-offset:3px!important;box-shadow:0 0 0 2px #fff!important}.muted,.small,.hint,.subtle,.text-muted{color:#526174!important}input::placeholder,textarea::placeholder{color:#596579!important;opacity:1}
@@ -25,8 +26,8 @@ export default {
   const hostname = url.hostname.toLowerCase();
   const isPreviewHost = hostname.endsWith(PREVIEW_HOST_SUFFIX);
 
-  // Keep branch Previews on their own URL. All other alternate hosts retain
-  // the existing permanent redirect to the canonical Production domain.
+  // Preview builds are served on an isolated workers.dev hostname. Do not send
+  // those requests to Production; all other non-canonical hosts keep the 301.
   if (!isPreviewHost && (hostname !== CANONICAL_HOST || url.protocol !== "https:")) {
    url.protocol = "https:";
    url.hostname = CANONICAL_HOST;
@@ -55,7 +56,7 @@ export default {
    .on("body", { element(el) { el.append("<script id=\"qulup-a11y-wcag22-runtime\">"+A11Y_SCRIPT+"</script>", {html:true}); } })
    .transform(response);
   const htmlHeaders = new Headers(rewritten.headers);
-  // Revalidate HTML; give immutable caching only to content-hashed WebP assets.
+  // HTML is always revalidated; only content-hashed WebP assets are immutable.
   htmlHeaders.set("Cache-Control", "public, max-age=0, must-revalidate");
   if (isPreviewHost) htmlHeaders.set("X-Robots-Tag", "noindex");
   return new Response(rewritten.body, { status: rewritten.status, statusText: rewritten.statusText, headers: htmlHeaders });
