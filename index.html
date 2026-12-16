@@ -5,6 +5,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#f5f8fc">
+<style id="q-auth-first-paint-gate">
+/* Keep auth-dependent controls and the balance card stable until Supabase restores the initial session. */
+html.q-auth-pending #loggedOutActions,
+html.q-auth-pending #loggedInChip,
+html.q-auth-pending .balance-luxe { visibility:hidden !important; }
+</style>
+<script id="q-auth-first-paint-init">
+/* Apply before the first body paint; a bounded fallback prevents a permanent hidden state if auth bootstrap fails. */
+document.documentElement.classList.add('q-auth-pending');
+window.__qAuthFirstPaintFallback=setTimeout(()=>document.documentElement.classList.remove('q-auth-pending'),2500);
+</script>
+
 <title>QULUP — დავალებები, ქულები და საჩუქრები</title>
 <meta name="description" content="QULUP — შეასრულე დავალებები, დააგროვე ქულები და გაეცანი საჩუქრებს. შექმენი ანგარიში და მართე შენი აქტივობა პირად სივრცეში.">
 <meta name="application-name" content="QULUP">
@@ -4977,8 +4989,12 @@ if(qClient){
    else if(qUser){const authModal=document.getElementById('authModal');if(authModal)authModal.classList.remove('open');}
    else if(u.searchParams.has('code')){const authModal=document.getElementById('authModal');if(authModal)authModal.classList.add('open');const errBox=document.getElementById('authError');const message='Google-იდან დაბრუნდა კოდი, მაგრამ Supabase სესია ვერ აღდგა. სცადე თავიდან; თუ განმეორდა, შეამოწმე Supabase Redirect URLs და Site URL.';if(errBox){errBox.textContent=message;errBox.classList.add('show');}else toast(message);}
   }catch(e){console.warn('OAuth callback diagnostic failed:',e);}
-  renderAll();qRefresh();qUpdateUnreadNotificationBadge();
- }).catch(e=>console.warn('Session restore failed:',e));
+  renderAll();qUpdateUnreadNotificationBadge();
+  return qRefresh();
+ }).catch(e=>console.warn('Session restore failed:',e)).finally(()=>{
+  clearTimeout(window.__qAuthFirstPaintFallback);
+  document.documentElement.classList.remove('q-auth-pending');
+ });
  setTimeout(qEnsureRequiredProfile,900);setInterval(qUpdateUnreadNotificationBadge,60000);
 }else{toast('Supabase ბიბლიოთეკა ვერ ჩაიტვირთა.');}
 
