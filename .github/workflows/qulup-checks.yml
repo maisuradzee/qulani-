@@ -17,6 +17,9 @@ on:
     branches: [main]
     paths:
       - '_worker.js'
+      - 'wrangler.jsonc'
+      - 'package.json'
+      - '.assetsignore'
       - '_headers'
       - 'index.html'
       - 'test.html'
@@ -31,7 +34,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Check Cloudflare Pages worker syntax
+      - name: Check Cloudflare Worker syntax
         run: node --input-type=module --check < _worker.js
       - name: Check Workers Static Assets configuration
         run: |
