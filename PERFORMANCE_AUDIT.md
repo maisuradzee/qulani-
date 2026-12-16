@@ -71,3 +71,37 @@ This is the largest known source-level opportunity: embedded image data currentl
 ## Verification status
 
 This is a static source audit, not a Lighthouse result. No live desktop score, Core Web Vitals field data, production deployment verification, or authenticated browser regression test is asserted by this report. The live hosting provider must be confirmed before changing delivery configuration.
+
+
+## Follow-up implementation pass — 2026-12-16
+
+### Baseline distinction
+
+The audit above measured the repository main/index.html (8,458,137 bytes). The owner-designated Library source of truth, Qulup_challenge_card_visual_parity_v6.html (QULUP K1), is a separate 8,487,111-byte artifact. The preview candidate below was generated from that exact K1 Library file; it has **not** been committed to this repository or deployed.
+
+### K1 preview candidate v2
+
+- Candidate index.html: 967,285 bytes, an 88.6% reduction against the 8,487,111-byte K1 source.
+- 16 content-hashed WebP assets: 2,899,290 bytes total.
+- Candidate HTML + all referenced static images: 3,866,575 bytes (package total, not a Lighthouse transfer measurement; not every image is necessarily fetched on first view).
+- Removed two superseded hero images after checking the final cascade: one declaration is reset by a later background shorthand, and the other loses to a later !important hero declaration.
+- Downsampled fixed-size logo/emblem images; preloaded the active above-the-fold hero background; lazy-loaded the partners mark and sign-in/sign-up modal wordmark; added image dimensions and async decoding hints.
+- The candidate Worker retains the current canonical https://qulups.ge redirect and WCAG 2.2 AA runtime, and sets one-year immutable caching only for /assets/k1-<16 hex>.webp. HTML remains revalidated by normal static-asset defaults.
+
+### Verification
+
+- 0 duplicate IDs; 0 remaining inline Base64 image payloads.
+- All 16 referenced assets exist.
+- 127 CSS blocks parsed with 0 reported parse errors.
+- 12 inline application JavaScript blocks pass node --check.
+- Application script contents, inline onclick handlers, and form actions are unchanged.
+- Worker passes node --check.
+- No mobile-specific CSS declarations were changed.
+
+### Not yet verified / release gates
+
+- The repository _worker.js identifies Cloudflare Pages middleware using the ASSETS binding and canonical host qulups.ge; this establishes the repository deployment target, not current live deployment identity.
+- The live domain could not be reached from the current execution runtime, and local browser navigation was blocked by its browser policy.
+- No Lighthouse run, live Core Web Vitals, screenshot comparison of the running app, authenticated Supabase regression, Production deployment SHA, or real-user performance improvement is claimed.
+- CSS and application JavaScript remain inline. Their locations are interleaved with body content and scripts, so splitting or deferring them is held until real-browser cascade, timing, and interaction tests are available.
+- Keep this candidate in preview until desktop visual parity, sign-in/sign-up, task submission, rewards, Business Portal, admin, accessibility, and Supabase flows pass.
