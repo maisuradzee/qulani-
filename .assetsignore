@@ -1,0 +1,12 @@
+# Worker runtime/configuration are not public assets
+_worker.js
+wrangler.jsonc
+package.json
+README.md
+PERFORMANCE_AUDIT.md
+.assetsignore
+.github/
+.git/
+.wrangler/
+node_modules/
+QULUP_Candidate_v2_GitHub_Branch_Payload.zip

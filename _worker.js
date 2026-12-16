@@ -1,8 +1,12 @@
 /**
- * QULUP Cloudflare Pages middleware.
+ * QULUP Cloudflare Worker with Static Assets and isolated branch Previews.
  * Canonical HTTPS host plus WCAG 2.2 AA accessibility enhancements.
  */
 const CANONICAL_HOST = "qulups.ge";
+// Cloudflare Worker Preview host: <preview-name>-qulups.<account-subdomain>.workers.dev
+// Keep the stable production workers.dev hostname redirected to the canonical domain.
+const PREVIEW_HOST_SUFFIX = "-qulups.l-maisuradze385.workers.dev";
+const IMMUTABLE_ASSET_PATH = /^\/assets\/k1-[a-f0-9]{16}\.webp$/i;
 const A11Y_STYLE = `:where(button,a,input,select,textarea,[tabindex]:not([tabindex="-1"]),[role="button"]):focus-visible{outline:3px solid #075fc7!important;outline-offset:3px!important;box-shadow:0 0 0 2px #fff!important}.muted,.small,.hint,.subtle,.text-muted{color:#526174!important}input::placeholder,textarea::placeholder{color:#596579!important;opacity:1}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}`;
 const A11Y_SCRIPT = `(()=>{'use strict';
@@ -19,16 +23,42 @@ document.readyState==='loading'?document.addEventListener('DOMContentLoaded',ini
 export default {
  async fetch(request, env) {
   const url = new URL(request.url);
-  if (url.hostname.toLowerCase() !== CANONICAL_HOST || url.protocol !== "https:") {
-   url.protocol = "https:"; url.hostname = CANONICAL_HOST; url.port = "";
+  const hostname = url.hostname.toLowerCase();
+  const isPreviewHost = hostname.endsWith(PREVIEW_HOST_SUFFIX);
+
+  // Preview builds are served on an isolated workers.dev hostname. Do not send
+  // those requests to Production; all other non-canonical hosts keep the 301.
+  if (!isPreviewHost && (hostname !== CANONICAL_HOST || url.protocol !== "https:")) {
+   url.protocol = "https:";
+   url.hostname = CANONICAL_HOST;
+   url.port = "";
    return Response.redirect(url.toString(), 301);
   }
+
   const response = await env.ASSETS.fetch(request);
+  const headers = new Headers(response.headers);
+
+  if (isPreviewHost) headers.set("X-Robots-Tag", "noindex");
+
+  if (response.ok && (request.method === "GET" || request.method === "HEAD") && IMMUTABLE_ASSET_PATH.test(url.pathname)) {
+   headers.set("Cache-Control", "public, max-age=31536000, immutable");
+   return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
+  }
+
   const type = response.headers.get("content-type") || "";
-  if (!type.includes("text/html") || request.method !== "GET") return response;
-  return new HTMLRewriter()
+  if (!type.includes("text/html") || request.method !== "GET") {
+   if (isPreviewHost) return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
+   return response;
+  }
+
+  const rewritten = new HTMLRewriter()
    .on("head", { element(el) { el.append("<style id=\"qulup-a11y-wcag22\">"+A11Y_STYLE+"</style>", {html:true}); } })
    .on("body", { element(el) { el.append("<script id=\"qulup-a11y-wcag22-runtime\">"+A11Y_SCRIPT+"</script>", {html:true}); } })
    .transform(response);
+  const htmlHeaders = new Headers(rewritten.headers);
+  // HTML is always revalidated; only content-hashed WebP assets are immutable.
+  htmlHeaders.set("Cache-Control", "public, max-age=0, must-revalidate");
+  if (isPreviewHost) htmlHeaders.set("X-Robots-Tag", "noindex");
+  return new Response(rewritten.body, { status: rewritten.status, statusText: rewritten.statusText, headers: htmlHeaders });
  }
 };
