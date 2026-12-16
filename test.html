@@ -1243,10 +1243,10 @@ async function qOAuthSignIn(provider){
  // Local content:// and file:// URLs cannot be valid OAuth callback URLs.
  if(['file:','content:','blob:'].includes(window.location.protocol)){
    try{
-     const hostedUrl=new URL('https://qulani.netlify.app/');
+     const hostedUrl=new URL('https://qulups.ge/');
      hostedUrl.searchParams.set('q_oauth',provider);
      window.location.href=hostedUrl.toString();
-   }catch(handoffError){showOAuthError('ავტორიზაციისთვის გახსენი https://qulani.netlify.app და იქიდან სცადე ხელახლა.');}
+   }catch(handoffError){showOAuthError('ავტორიზაციისთვის გახსენი https://qulups.ge და იქიდან სცადე ხელახლა.');}
    return;
  }
  qSetRememberPreference();
