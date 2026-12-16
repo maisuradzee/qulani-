@@ -83,7 +83,7 @@ async function main() {
     await page.evaluate(() => window.__qAuditFocusables(document.querySelector("#authModal"))[0].focus());
     await page.keyboard.press("Shift+Tab");
     assert.equal(await page.evaluate(() => {
-      const items = controlsIn(document.querySelector("#authModal"));
+      const items = window.__qAuditFocusables(document.querySelector("#authModal"));
       return document.activeElement === items[items.length - 1];
     }), true, "Shift+Tab must wrap from the first control to the last within the dialog.");
 
