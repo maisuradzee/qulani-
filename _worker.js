@@ -3,7 +3,7 @@
  * Canonical HTTPS host plus WCAG 2.2 AA accessibility enhancements.
  */
 const CANONICAL_HOST = "qulups.ge";
-const A11Y_STYLE = `:where(button,a,input,select,textarea,[tabindex]:not([tabindex="-1"]),[role="button"]):focus-visible{outline:3px solid #075fc7!important;outline-offset:3px!important;box-shadow:0 0 0 2px #fff!important}
+const A11Y_STYLE = `:where(button,a,input,select,textarea,[tabindex]:not([tabindex="-1"]),[role="button"]):focus-visible{outline:3px solid #075fc7!important;outline-offset:3px!important;box-shadow:0 0 0 2px #fff!important}.muted,.small,.hint,.subtle,.text-muted{color:#526174!important}input::placeholder,textarea::placeholder{color:#596579!important;opacity:1}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}`;
 const A11Y_SCRIPT = `(()=>{'use strict';
 const F='a[href],input:not([disabled]):not([type=hidden]),select:not([disabled]),textarea:not([disabled]),button:not([disabled]),iframe,[tabindex]:not([tabindex="-1"]),[contenteditable=true]',opened=new Map();let previous=null;
