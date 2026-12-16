@@ -1,0 +1,55 @@
+name: QULUP checks
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '_worker.js'
+      - '_headers'
+      - 'index.html'
+      - 'test.html'
+      - '.github/workflows/qulup-checks.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - '_worker.js'
+      - '_headers'
+      - 'index.html'
+      - 'test.html'
+      - '.github/workflows/qulup-checks.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check Cloudflare Pages worker syntax
+        run: node --input-type=module --check < _worker.js
+      - name: Check QULUP domain and retired integrations
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+
+          worker = Path("_worker.js").read_text(encoding="utf-8")
+          headers = Path("_headers").read_text(encoding="utf-8")
+          index = Path("index.html").read_text(encoding="utf-8")
+          test = Path("test.html").read_text(encoding="utf-8")
+
+          assert 'CANONICAL_HOST = "qulups.ge"' in worker
+          assert 'return Response.redirect(url.toString(), 301)' in worker
+          assert "env.ASSETS.fetch(request)" in worker
+          assert "raw.githubusercontent.com" not in headers
+          for name, source in (("index.html", index), ("test.html", test)):
+              assert "netlify.app" not in source.lower(), f"Legacy hosting reference in {name}"
+              assert "qulani.netlify.app" not in source.lower(), f"Legacy OAuth destination in {name}"
+              assert "noema" not in source.lower(), f"Retired NOEMA integration in {name}"
+          assert "noema" not in worker.lower()
+          print("PASS — Cloudflare Pages worker")
+          print("PASS — Canonical HTTPS host")
+          print("PASS — No active NOEMA frontend integration")
+          print("PASS — No Netlify destination in app HTML")
+          PY
