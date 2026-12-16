@@ -45,8 +45,8 @@ replaceOnce(
   "add business submission dialog semantics"
 );
 replaceOnce(
-  "<button onclick=\\\"document.getElementById('qBusinessSubmitOverlay')?.remove()\\\" style=\\\"float:right\\\">✕</button><h2>შესრულების გაგზავნა</h2>",
-  "<button type=\\\"button\\\" aria-label=\\\"დახურვა\\\" onclick=\\\"document.getElementById('qBusinessSubmitOverlay')?.remove()\\\" style=\\\"float:right\\\">✕</button><h2 id=\\\"qBusinessSubmitTitle\\\">შესრულების გაგზავნა</h2>",
+  '<button onclick="document.getElementById(\'qBusinessSubmitOverlay\')?.remove()" style="float:right">✕</button><h2>შესრულების გაგზავნა</h2>',
+  '<button type="button" aria-label="დახურვა" onclick="document.getElementById(\'qBusinessSubmitOverlay\')?.remove()" style="float:right">✕</button><h2 id="qBusinessSubmitTitle">შესრულების გაგზავნა</h2>',
   "name business close button and dialog heading"
 );
 
