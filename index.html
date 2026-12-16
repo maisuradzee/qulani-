@@ -5,18 +5,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#f5f8fc">
-<style id="q-auth-first-paint-gate">
-/* Keep auth-dependent controls and the balance card stable until Supabase restores the initial session. */
-html.q-auth-pending #loggedOutActions,
-html.q-auth-pending #loggedInChip,
-html.q-auth-pending .balance-luxe { visibility:hidden !important; }
-</style>
-<script id="q-auth-first-paint-init">
-/* Apply before the first body paint; a bounded fallback prevents a permanent hidden state if auth bootstrap fails. */
-document.documentElement.classList.add('q-auth-pending');
-window.__qAuthFirstPaintFallback=setTimeout(()=>document.documentElement.classList.remove('q-auth-pending'),2500);
-</script>
-
 <title>QULUP — დავალებები, ქულები და საჩუქრები</title>
 <meta name="description" content="QULUP — შეასრულე დავალებები, დააგროვე ქულები და გაეცანი საჩუქრებს. შექმენი ანგარიში და მართე შენი აქტივობა პირად სივრცეში.">
 <meta name="application-name" content="QULUP">
@@ -2518,6 +2506,38 @@ body{background:radial-gradient(ellipse at 50% 0%,#142746 0,#070e19 42%,#03070d 
 </style>
 
 <link rel="preload" as="image" href="assets/k1-9f3b088bc345db42.webp" fetchpriority="high">
+
+<style id="q-desktop-first-render-final">
+/* Desktop first render: retire the legacy account drawer without delaying Supabase. */
+@media (min-width:761px) {
+  #accountMenuWrap,
+  .topbar > .account-menu-wrap { display:none !important; }
+  .topbar > .rightbar {
+    min-width:280px !important;
+    flex-wrap:nowrap !important;
+    justify-content:flex-end !important;
+    gap:8px !important;
+  }
+  #loggedOutActions,
+  #loggedInChip,
+  #logoutBtn { flex-shrink:0 !important; }
+  .balance-luxe { min-width:0; contain:layout paint; }
+  .balance-number-line,
+  .balance-stat strong,
+  #balancePoints,
+  #balanceLariQ,
+  #balancePointsLevel,
+  #completedCount {
+    font-variant-numeric:tabular-nums;
+  }
+  #balancePoints,
+  #balanceLariQ,
+  #balancePointsLevel,
+  #completedCount { display:inline-block; min-width:4ch; }
+  .balance-number-line { min-height:1.2em; }
+}
+</style>
+
 </head>
 <body>
 <header class="topbar">
@@ -2611,7 +2631,7 @@ body{background:radial-gradient(ellipse at 50% 0%,#142746 0,#070e19 42%,#03070d 
       </section>
       <aside class="balance balance-luxe" aria-label="ჩემი ბალანსი">
   <div class="balance-topline">
-    <div><span class="balance-kicker">QULUP WALLET</span><h3>ჩემი ბალანსი</h3></div>
+    <div><h3>ჩემი ბალანსი</h3></div>
     <button type="button" class="balance-eye" id="balanceVisibilityBtn" aria-label="ბალანსის დამალვა" title="ბალანსის დამალვა" onclick="toggleBalanceVisibility()">◉</button>
   </div>
   <div class="balance-main balance-main-modern">
@@ -4991,10 +5011,7 @@ if(qClient){
   }catch(e){console.warn('OAuth callback diagnostic failed:',e);}
   renderAll();qUpdateUnreadNotificationBadge();
   return qRefresh();
- }).catch(e=>console.warn('Session restore failed:',e)).finally(()=>{
-  clearTimeout(window.__qAuthFirstPaintFallback);
-  document.documentElement.classList.remove('q-auth-pending');
- });
+ }).catch(e=>console.warn('Session restore failed:',e));
  setTimeout(qEnsureRequiredProfile,900);setInterval(qUpdateUnreadNotificationBadge,60000);
 }else{toast('Supabase ბიბლიოთეკა ვერ ჩაიტვირთა.');}
 
