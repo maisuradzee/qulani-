@@ -8,6 +8,7 @@ on:
       - '_headers'
       - 'index.html'
       - 'test.html'
+      - 'Qulani_V68_partner_rls_fix-1.html'
       - '.github/workflows/qulup-checks.yml'
   pull_request:
     branches: [main]
@@ -38,12 +39,13 @@ jobs:
           headers = Path("_headers").read_text(encoding="utf-8")
           index = Path("index.html").read_text(encoding="utf-8")
           test = Path("test.html").read_text(encoding="utf-8")
+          archived = Path("Qulani_V68_partner_rls_fix-1.html").read_text(encoding="utf-8")
 
           assert 'CANONICAL_HOST = "qulups.ge"' in worker
           assert 'return Response.redirect(url.toString(), 301)' in worker
           assert "env.ASSETS.fetch(request)" in worker
           assert "raw.githubusercontent.com" not in headers
-          for name, source in (("index.html", index), ("test.html", test)):
+          for name, source in (("index.html", index), ("test.html", test), ("Qulani_V68_partner_rls_fix-1.html", archived)):
               assert "netlify.app" not in source.lower(), f"Legacy hosting reference in {name}"
               assert "qulani.netlify.app" not in source.lower(), f"Legacy OAuth destination in {name}"
               assert "noema" not in source.lower(), f"Retired NOEMA integration in {name}"
