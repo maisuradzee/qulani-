@@ -64,18 +64,23 @@ async function main() {
     await auditState(page, "sign-in dialog");
 
     await page.evaluate(() => {
+      window.__qAuditFocusables = (dialog) => [...dialog.querySelectorAll(
+        'a[href],area[href],button:not([disabled]),input:not([disabled]):not([type="hidden"]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])'
+      )].filter((el) => el.getClientRects().length > 0 &&
+        getComputedStyle(el).visibility !== "hidden" &&
+        !el.closest('[aria-hidden="true"]') && !el.closest("[inert]"));
       const dialog = document.querySelector("#authModal[role='dialog']");
-      const items = controlsIn(dialog);
+      const items = window.__qAuditFocusables(dialog);
       if (items.length < 2) throw new Error("Sign-in dialog needs at least two keyboard controls.");
       items[items.length - 1].focus();
     });
     await page.keyboard.press("Tab");
     assert.equal(await page.evaluate(() => {
       const dialog = document.querySelector("#authModal[role='dialog']");
-      return document.activeElement === controlsIn(dialog)[0];
+      return document.activeElement === window.__qAuditFocusables(dialog)[0];
     }), true, "Tab must wrap from the last control to the first within the dialog.");
 
-    await page.evaluate(() => controlsIn(document.querySelector("#authModal"))[0].focus());
+    await page.evaluate(() => window.__qAuditFocusables(document.querySelector("#authModal"))[0].focus());
     await page.keyboard.press("Shift+Tab");
     assert.equal(await page.evaluate(() => {
       const items = controlsIn(document.querySelector("#authModal"));
