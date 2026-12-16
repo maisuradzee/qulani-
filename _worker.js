@@ -1,5 +1,5 @@
 /**
- * QULUP Cloudflare Pages middleware.
+ * QULUP Cloudflare Worker with Static Assets.
  * Canonical HTTPS host plus WCAG 2.2 AA accessibility enhancements.
  */
 const CANONICAL_HOST = "qulups.ge";
@@ -51,8 +51,8 @@ export default {
   }
 
   const rewritten = new HTMLRewriter()
-   .on("head", { element(el) { el.append("<style id=\\"qulup-a11y-wcag22\\">"+A11Y_STYLE+"</style>", {html:true}); } })
-   .on("body", { element(el) { el.append("<script id=\\"qulup-a11y-wcag22-runtime\\">"+A11Y_SCRIPT+"</script>", {html:true}); } })
+   .on("head", { element(el) { el.append("<style id=\"qulup-a11y-wcag22\">"+A11Y_STYLE+"</style>", {html:true}); } })
+   .on("body", { element(el) { el.append("<script id=\"qulup-a11y-wcag22-runtime\">"+A11Y_SCRIPT+"</script>", {html:true}); } })
    .transform(response);
   const htmlHeaders = new Headers(rewritten.headers);
   // Revalidate HTML; give immutable caching only to content-hashed WebP assets.
